@@ -100,6 +100,10 @@ def proposal_graph(model, store, ticket_id, token):
     return graph.compile()
 
 
+from services.security import audit
+
+
+@audit.workflow("rfp")
 def process_proposal(store, ticket_id, model=None):
     claim = store.claim(ticket_id)
     if not claim:

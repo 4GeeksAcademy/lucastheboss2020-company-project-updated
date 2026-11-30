@@ -150,6 +150,10 @@ def department_approval_graph(store, ticket_id, department, token, saver, model=
     return graph.compile(checkpointer=saver)
 
 
+from services.security import audit
+
+
+@audit.workflow("rfp")
 def process_approval(store, ticket_id, department, model=None):
     token = store.claim(ticket_id, department)
     if not token:

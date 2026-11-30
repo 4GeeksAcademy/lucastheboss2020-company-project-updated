@@ -17,6 +17,7 @@ jobs:
         ports: ['6379:6379']
         options: --health-cmd "redis-cli ping" --health-interval 10s --health-timeout 5s --health-retries 5
     env:
+      DATABASE_URL: sqlite://
       REDIS_URL: redis://localhost:6379/15
       RAG_API_KEY: ''
       RAG_API_BASE_URL: ''
@@ -39,7 +40,9 @@ jobs:
       - name: Deterministic harness, memory and prior agent regressions
         run: >-
           uv run --no-sync python -m pytest
-          tests/agent_harness tests/agent_memory tests/mcps
+          tests/security tests/agent_harness tests/agent_memory tests/mcps
           tests/pipelines/test_rag.py tests/pipelines/test_pipeline.py
           tests/pipelines/test_agent_graph.py tests/pipelines/test_offline_replay.py
           -q --tb=short
+      - name: Redacted source and runtime-artifact audit
+        run: uv run --no-sync python scripts/audit_security_sources.py

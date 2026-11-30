@@ -5,6 +5,8 @@ import json
 import re
 from pathlib import Path
 from .schemas import LABELS
+from services.security.model_boundary import validate_external
+from services.security import audit
 from .graph import numbers
 from .ingestion import readability
 from .proposal_schemas import ProposalDraft, RelevanceResult, ComplianceReview, EvaluationResult
@@ -36,6 +38,7 @@ class ProposalModel:
         self.provider = OpenAICompatibleGenerationProvider.from_env()
 
     def generate(self, role, payload, schema):
+        validate_external(payload, operation="proposal_model")
         p = self.provider
         response = p.client.with_options(timeout=60, max_retries=0).chat.completions.create(
             model=p.model,
@@ -61,8 +64,11 @@ def policies():
 
 
 async def ask(model, role, payload, schema):
+    validate_external(payload, operation="proposal_model")
     result = await asyncio.to_thread(model.generate, role, payload, schema)
-    return schema.model_validate_json(result) if isinstance(result, str) else schema.model_validate(result)
+    checked = schema.model_validate_json(result) if isinstance(result, str) else schema.model_validate(result)
+    audit.record("proposal_model", "completed", "model_validated")
+    return checked
 
 
 class DepartmentGenerator:

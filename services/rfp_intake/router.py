@@ -6,6 +6,7 @@ import hashlib, logging
 from fastapi import APIRouter, Depends, UploadFile, File, HTTPException, Query
 from services.database import engine
 from backend.auth import get_current_user
+from services.security.rate_limit import require_model_budget
 from data.pipelines.rfp_intake.ingestion import MAX_BYTES
 from .models import Ticket
 from .store import Store
@@ -45,7 +46,7 @@ def enqueue(store, ticket_id):
         logger.warning("RFP enqueue unavailable ticket_id=%s", ticket_id)
 
 
-@router.post("/tickets", status_code=202)
+@router.post("/tickets", status_code=202, dependencies=[Depends(require_model_budget)])
 async def upload(
     file: UploadFile = File(...), user: dict = Depends(get_current_user), store: Store = Depends(get_store)
 ):
@@ -105,7 +106,7 @@ def get_ticket(ticket_id: UUID, user: dict = Depends(get_current_user), store: S
     return result
 
 
-@router.post("/tickets/{ticket_id}/retry", status_code=202)
+@router.post("/tickets/{ticket_id}/retry", status_code=202, dependencies=[Depends(require_model_budget)])
 def retry_ticket(ticket_id: UUID, user: dict = Depends(get_current_user), store: Store = Depends(get_store)):
     actor = owner(user)
     identifier = str(ticket_id)

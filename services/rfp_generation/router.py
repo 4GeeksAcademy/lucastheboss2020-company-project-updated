@@ -4,6 +4,7 @@ import logging
 from uuid import UUID
 from fastapi import APIRouter, Depends, HTTPException
 from backend.auth import get_current_user
+from services.security.rate_limit import require_model_budget
 from services.database import engine
 from services.rfp_intake.router import owner
 from services.rfp_intake.store import Store
@@ -40,11 +41,11 @@ def schedule(ticket_id, actor, store, retry=False):
     return Store(store.engine).details(ticket_id, actor)
 
 
-@router.post("/tickets/{ticket_id}/proposal", status_code=202)
+@router.post("/tickets/{ticket_id}/proposal", status_code=202, dependencies=[Depends(require_model_budget)])
 def generate(ticket_id: UUID, user: dict = Depends(get_current_user), store: ProposalStore = Depends(get_store)):
     return schedule(str(ticket_id), owner(user), store)
 
 
-@router.post("/tickets/{ticket_id}/proposal/retry", status_code=202)
+@router.post("/tickets/{ticket_id}/proposal/retry", status_code=202, dependencies=[Depends(require_model_budget)])
 def retry(ticket_id: UUID, user: dict = Depends(get_current_user), store: ProposalStore = Depends(get_store)):
     return schedule(str(ticket_id), owner(user), store, retry=True)

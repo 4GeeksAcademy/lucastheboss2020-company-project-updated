@@ -9,9 +9,12 @@ from pydantic import BaseModel, StringConstraints
 from typing import Annotated
 
 from backend.auth import get_current_user
+from services.security.rate_limit import require_model_budget
 from data.pipelines.rag import ProviderConfigurationError
 from data.process.rag import KnowledgeBaseNotIndexedError
-from services.knowledge_query import query
+from services.agent_harness.policy import AgentHarness
+from services.agent_harness.retrieval import query_guarded
+from services.security import audit
 
 logger = logging.getLogger(__name__)
 router = APIRouter(tags=["knowledge"])
@@ -29,6 +32,7 @@ class KnowledgeAnswerResponse(BaseModel):
     "/knowledge/query",
     response_model=KnowledgeAnswerResponse,
     summary="Answer a TrackFlow question from approved knowledge sources",
+    dependencies=[Depends(require_model_budget)],
 )
 def query_knowledge(
     body: KnowledgeQueryRequest,
@@ -36,9 +40,16 @@ def query_knowledge(
 ) -> KnowledgeAnswerResponse:
     """Return only a generated answer; citations are included inline in the answer."""
     try:
-        answer = query(body.question)
+        harness = AgentHarness()
+        decision = harness.inspect_input(body.question)
+        if decision.stop:
+            audit.record("knowledge", "blocked", "input_guard")
+            return KnowledgeAnswerResponse(answer=decision.answer)
+        generated = query_guarded(decision.question, harness, decision)
+        answer, safe = harness.validate_output(generated, decision)
+        audit.record("knowledge", "completed" if safe else "blocked", "model_validated" if safe else "output_guard")
     except ProviderConfigurationError as error:
-        raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail=str(error)) from error
+        raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail="The knowledge provider is not configured. Contact the TrackFlow team.") from error
     except KnowledgeBaseNotIndexedError as error:
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
