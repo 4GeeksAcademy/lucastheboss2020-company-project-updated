@@ -1,5 +1,49 @@
 # TrackFlow Progress
 
+## Backoffice redesign — Part 4 ready for review (2026-11-27)
+
+- The user authorized the next redesign part after the live navigation review. Implemented the actual BackofficeHome overview, committed as `af1718d` on `Milestone-9`, pushed and fast-forwarded in the running Codespace. Stop for user review before starting the next part. No PR.
+- Added live full-pipeline totals (all, new, qualified, proposal stage), compact linked lead rows, existing URL-based search/status/stage/pagination, refresh, grouped operation shortcuts and reporting panel. Totals come from existing authenticated candidate API responses, independent of lead-list filters. Demo reports remain available in a collapsed, explicitly labeled examples section and load on demand.
+- Fixed the overview public enquiry link to use the configured website origin or same-origin fallback rather than hardcoded localhost. No API/auth/environment contracts changed for this redesign.
+- Local and Codespace typechecks pass. Real signed-in Chrome checks confirmed totals 6/1/2/2, page 2, qualified status, proposal stage, zero-match search and reset. Desktop, 390px and 320px layouts inspected; no horizontal overflow at 320px. Temporary viewport override reset. Actual Codespace overview left open at the top for review.
+- Prior fixes `7a3e846` are running: weekly reporting attaches the existing login token; TinyDB shared-handle operations are synchronized to prevent concurrent JSON read errors. 53 auth/storage tests passed in Codespaces, reporting loaded saved pipeline status, incident manager loaded all 97 records after a fresh page load. Existing unrelated Codespace edits remain preserved.
+
+## Codespaces transfer checkpoint — 2026-11-25
+
+- User explicitly requested that all UI work be implemented in Codespaces and continued there, using Chrome. Parts 1–3 actual UI source is now committed and pushed to `Milestone-9`, code commit `9ae8149411e6a270f49ea244ac54342edf95bfed`; remote branch hash was verified after push. No PR opened. Earlier local/uncommitted notes below are historical.
+- The running Codespace has NOT been verified or synchronized. Do not claim the remote workspace is updated just because GitHub is pushed. Browser-control runtime fails before reading Chrome tabs with `failed to write kernel assets: The system cannot find the path specified. (os error 3)`, including after reset/retry. GitHub Codespaces API access with existing credentials also lacks access. Continue through Chrome when its connection works, respecting the user's explicit preference.
+- Before pulling, inspect the remote branch/worktree and preserve existing Codespace changes (previously `.gitignore`, `services/routers/agent.py`, `services/agent_harness/runtime/`). Do not reset or discard user changes. Sync the existing `Milestone-9` branch, restart its actual UI if needed, then verify the real sections with its configured backend. No fake auth, credential copying, or production/environment changes were made for this transfer.
+- Do not advance the next redesign part merely because transfer was requested; preserve one-part-at-a-time review checkpoints.
+
+## Website redesign — Part 3 ready for review (2026-11-25)
+
+- User authorized Part 3 after reviewing Part 2. Stop now for review; do not redesign dashboard/business-page content (Part 4) until instructed.
+- Replaced the crowded backoffice header with reusable `BackofficeNavigation`: fixed grouped sidebar, sticky top bar, breadcrumb/page title, contextual Add lead action, profile/password/sign-out menu, current-page indicators, expandable Inventory and Incidents groups, public website link, mobile drawer, Escape/focus restoration, focus containment and inert/background-scroll handling.
+- `app/Navigation.tsx` remains an adapter using the existing auth context and route. Authentication/provider/API logic is unchanged. Actual pages use the new chrome; page workflows and content remain intact for subsequent stages.
+- Added missing thin combined-app reporting/telemetry page importers and standalone-backoffice knowledge page importer so sidebar destinations resolve in both app surfaces. Existing page components and backend contracts reused.
+- Public visual preview at `http://127.0.0.1:3000/uis/website?preview=backoffice-navigation` reuses the real navigation component with explicit sample account/content and local selection callbacks. It does not fetch protected records, modify a real session, or bypass authentication. Actual backoffice remains protected.
+- Typecheck and production build pass. Browser checks pass for grouped destinations/current-state markers, submenu expansion, account/Escape behavior, six widths (1440,1024,900,768,390,320 across desktop/mobile checks), mobile focus containment/inert restoration/reduced motion, normal isolated local test login, sticky real top bar, RFP/reporting/telemetry/knowledge/inbound destinations, normal sign-out/token removal, and public-site isolation. Existing public smooth-scrolling regression also passes; no browser runtime errors.
+- Local review server intentionally remains on port 3000. Backend fixture used only for tests; no customer credentials or live business updates. Source remains local/uncommitted, no PR opened. Keep build-generated `.next/` changes out of commits and do not restore them while the preview is running.
+
+## Website redesign — Part 2 ready for review (2026-11-25)
+
+- Review adjustment: header and other in-page links now use native smooth scrolling, scoped to the public website. Reduced-motion preference uses instant scrolling. Desktop/mobile browser checks verify animated intermediate positions, correct sticky-header offsets, mobile menu closing, and unchanged scrolling on other screens; production build passes.
+
+- User approved the Part 1 navy/teal palette and explicitly authorized Part 2. Work paused at the user's request and resumed on "continue". Stop now for Part 2 review; do not start Part 3/backoffice navigation until instructed.
+- Public website redesigned at both `/` and `/uis/website`: one sticky header, accessible mobile menu, split hero with original operations illustration, three service cards, coverage/location panels, company facts, grouped enquiry form, contact details and footer. Public root metadata corrected; duplicate backoffice header hidden only on public website paths. Backoffice layout and login/authentication logic are unchanged.
+- Approved palette, required landing-section order, business information, form fields, exact validation messages, lead payload and Organization structured data retained. Staff links respect existing NEXT_PUBLIC_BACKOFFICE_URL, with relative combined-app fallback; no environment/configuration changes.
+- Contact form adds associated inline errors, linked/focused error summary, disabled inputs during submission, and success-panel focus/retained `contact-form` anchor. Simulated browser submission preserves new/intake/Commercial Desk defaults; no real enquiry was sent during checks.
+- Typecheck and production build pass. Browser checks pass for both public routes and 1440/1024/768/390/320px widths, no horizontal overflow, section anchors, mobile menu/Escape/focus, inline validation, low-volume warning, 500-character comment limit, successful intercepted submission and Part 1 preview. No browser runtime errors.
+- Review URL: `http://127.0.0.1:3000/uis/website?review=part-2`. Next production preview intentionally left running on port 3000 for user review. UI source remains local/uncommitted; no PR opened. Generated `.next/` changes must not be committed or restored while preview is being used.
+
+## Website redesign — Part 1 ready for review (2026-11-25)
+
+- User requires one part at a time; stop after each part for review. Do not begin Part 2 until instructed.
+- Shared visual foundations implemented: navy/teal palette, typography, spacing, panels, buttons, fields, focus states and semantic feedback colors. Existing application layouts and business workflows remain in their current structure.
+- Interactive review surface: `/uis/website?preview=foundations`. The sample form never sends or saves data. Source remains local pending user review; no PR opened.
+- Typecheck and production build pass. Browser checks pass at desktop/tablet/mobile widths, with keyboard focus, reduced-motion behavior, sample validation and existing lead-form validation/low-volume warning/submission using an intercepted test response.
+- A local Next.js preview is intentionally left running on port 3000 for user review. Build-generated `.next/` changes are not source changes and must not be committed. Do not restore generated files while the preview is being used.
+
 ## Completed
 
 - TrackFlow business context and lead domain model established.
@@ -94,3 +138,12 @@ Milestone 4 evaluation readiness: confirm documentation structure, public lead c
 - ✅ **Resubmit: allowlist trimming before insert** — `trim_properties_to_allowlist` in storage drops out-of-plan `properties` keys (per `get_properties_allowlist`) before writing `tags` JSONB; endpoint contract unchanged
 - ✅ `scripts/seed_telemetry_proof.py` + `docs/telemetry-phase3-proof.md` — seed+verify+trimming-evidence tooling for the Supabase screenshot proof
 - ✅ Verification: 179/179 tests pass (49 telemetry incl. 16 telemetry-events tests, 5 new trimming tests); ruff clean on changed files
+
+
+## Supplier directory redesign review checkpoint (2026-11-27)
+- Implemented on `Milestone-9`; no pull request. Stop here for the user's review before another redesign part.
+- Added scoped supplier-page styles: aligned country/category filters, clear table spacing, category chips, status badges, compact Activate/Suspend actions, and responsive supplier cards below 700px.
+- Preserved the 28px pencil controls and existing supplier API contracts. Registration uses a two-column desktop form and single-column phone form, with associated field labels. Loading/error messages keep the page shell visible; filtered empty results have specific guidance.
+- Verification: `npm run typecheck` passed locally and in Codespaces. The real forwarded port-3000 page loaded all 15 suppliers; Spain returned 7; Spain + Warehouse Supplies showed the filtered empty state; Clear filters restored 15. Rate edit opened and Cancel closed without writing data. Registration opened/closed on desktop and at 320px. Chrome screenshots verified desktop and 390px supplier cards; 390px and 320px had no document horizontal overflow. Temporary viewport overrides were cleared.
+- The console's remaining React warning references extension-injected body attributes (`__processed_*`, `bis_register`). No supplier request failure was observed. Do not suppress application errors or weaken authentication to hide this extension warning.
+- Source change: `a6274d0`, pushed and pulled into the actual Codespace. Existing unrelated Codespace edits and generated `.next` output were preserved.
