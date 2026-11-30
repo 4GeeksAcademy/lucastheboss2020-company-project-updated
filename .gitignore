@@ -41,7 +41,5 @@ next-env.d.ts
 # Milestone 8 dedicated memory runtime
 services/agent_memory/runtime/
 
-services/agent_harness/runtime/
-
 # Milestone 9 customer uploads and conversion artifacts
 data/raw/rfp/

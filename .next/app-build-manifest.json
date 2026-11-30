@@ -1,15 +1,27 @@
 {
   "pages": {
-    "/uis/backoffice/knowledge/page": [
+    "/uis/backoffice/suppliers/page": [
       "static/chunks/webpack.js",
       "static/chunks/main-app.js",
-      "static/chunks/app/uis/backoffice/knowledge/page.js"
+      "static/css/app/uis/backoffice/suppliers/page.css",
+      "static/chunks/app/uis/backoffice/suppliers/page.js"
     ],
     "/layout": [
       "static/chunks/webpack.js",
       "static/chunks/main-app.js",
       "static/css/app/layout.css",
       "static/chunks/app/layout.js"
+    ],
+    "/login/page": [
+      "static/chunks/webpack.js",
+      "static/chunks/main-app.js",
+      "static/chunks/app/login/page.js"
+    ],
+    "/uis/backoffice/page": [
+      "static/chunks/webpack.js",
+      "static/chunks/main-app.js",
+      "static/css/app/uis/backoffice/page.css",
+      "static/chunks/app/uis/backoffice/page.js"
     ]
   }
 }

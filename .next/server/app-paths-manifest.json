@@ -1,3 +1,5 @@
 {
-  "/uis/backoffice/knowledge/page": "app/uis/backoffice/knowledge/page.js"
+  "/login/page": "app/login/page.js",
+  "/uis/backoffice/suppliers/page": "app/uis/backoffice/suppliers/page.js",
+  "/uis/backoffice/page": "app/uis/backoffice/page.js"
 }
