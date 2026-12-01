@@ -26,9 +26,14 @@
     "real_redis_concurrency": "passed"
   },
   "live_ui": {
-    "status": "awaiting_normal_sign_in",
-    "login_screen_observed": true,
-    "reason": "Chrome control recovered after timeouts and opened the actual forwarded TrackFlow login. A signed-in screen and live provider result remain unverified."
+    "status": "passed",
+    "date": "2026-12-01",
+    "backend_health_http": 200,
+    "normal_sign_in": "passed",
+    "configured_provider_grounded_answers": 2,
+    "blocked_security_cases": 4,
+    "rfp_list_and_saved_intake_details": "passed",
+    "evidence": "live-verification.json"
   },
   "production_prerequisites": "See NIST_REPORT.md risk register; not represented as working production integrations."
 }

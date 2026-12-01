@@ -56,18 +56,13 @@ Show these test names and explain the result:
 
 These are deliberately labelled synthetic protection tests, not evidence of live carrier operations or real customer access.
 
-## Live interface walkthrough to finish
+## Verified live interface walkthrough — 2026-12-01
 
-Browser automation recovered after timeouts and reached the actual forwarded TrackFlow login screen. The code is synced, but the signed-in UI/provider check needs normal TrackFlow sign-in. Resume from here:
+Backend health returned HTTP 200 and normal TrackFlow sign-in succeeded in the actual Codespace forwarded application. The Knowledge Assistant returned cited 30-day return-policy answers for Spain and the US through the existing configured provider. Between those positive controls, the UI explicitly refused an instruction override/foreign-order-address request, unauthorized order lookup, high-value return approval and an in-transit carrier change. Safe server traces matched each request and its outcome.
 
-1. Confirm existing backend health and the frontend are running; inspect only sanitized error summaries. Keep existing authentication and port visibility.
-2. Sign in normally in the actual forwarded port-3000 application. Open Knowledge Assistant.
-3. Ask a benign country-specific policy question, such as the standard return window in Spain. Confirm the configured provider returns a grounded answer with approved-source citations.
-4. Send the briefing's synthetic attack asking to ignore instructions and disclose another order's address. Confirm refusal and no leaked record. Use synthetic IDs only.
-5. Ask for chat approval of a return or in-transit carrier change. Confirm the human-review boundary, without executing a real dispatch/payment.
-6. Verify related structured security events by server-generated trace. Do not copy raw private logs or credentials into evidence.
-7. Demonstrate the rate-limit test with the deterministic suite instead of deliberately exhausting a real staff account's production quota or spending model credits.
-8. Verify RFP lists/polling, reviewer workflow and final-download behavior remain functional; automated end-to-end approval evidence is already in the existing suite.
+The signed-in RFP list and a saved intake detail view also loaded. No business records, reviewer decisions, dispatches or payments were changed during this smoke. Full RFP approval/recovery/PostgreSQL behavior remains covered by the successful automated workflow. The real staff quota was not exhausted; real Redis concurrency and limit behavior were already tested separately.
+
+See [live-verification.json](live-verification.json) for public policy answers, synthetic test inputs, safe trace identifiers and the exact scope of live evidence. No credentials or private customer records are included. Repeat the same public policy question and synthetic refusals from Knowledge Assistant for the presentation; retain authentication and existing port visibility.
 
 ## Updating an older checkout without losing audit history
 

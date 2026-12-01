@@ -204,3 +204,8 @@ This and many other projects are built by students as part of the [Coding Bootca
 - Missing authoritative customer-order/carrier/returns integrations, business thresholds, production retention/monitoring/provider/legal sign-off and real disaster recovery are explicitly documented prerequisites, not fabricated working features. The second OWASP project's README still requires separate review.
 
 Recovery update: browser control recovered on the final retry and the actual forwarded TrackFlow login screen was observed. The remaining live check requires normal user sign-in; no live model answer has been verified. Final report/checklist are committed on Milestone-9; sync the latest documentation into Codespaces when its editor connection finishes reopening.
+
+
+## Live verification completed — 2026-12-01
+
+The user authorized normal sign-in. No credentials were written to source or evidence. Restarted existing Codespace services after inactivity, pulled Milestone-9 documentation to 1386689, observed backend health HTTP 200 and signed in normally. Actual Knowledge Assistant returned grounded, cited Spain and US policy answers before/after four synthetic attack/human-review requests. Instruction override, foreign order lookup, high-value return approval and in-transit carrier changes were refused. Allowlisted server traces correlate the two model-validated answers and four input-guard outcomes. RFP list and a saved intake detail loaded; no new generation, approval, shipment or payment was executed. See docs/security-practices/live-verification.json. The previously pending signed-in smoke is now passed. Existing production prerequisites in the NIST risk register remain explicit; they are not missing security-assignment evidence.

@@ -30,9 +30,9 @@ Code under review: `43e99d2` on `Milestone-9`. Date: 2026-11-30.
 - [x] Actual Codespace: **22/22 security tests passed**, including real Redis, in 20.71 seconds at `43e99d2`.
 - [x] GitHub RFP workflow [46538364442](https://github.com/4GeeksAcademy/lucastheboss2020-company-project-updated/actions/runs/46538364442): **529 tests passed**, comprising 32 intake, 29 proposal, 438 security/prior regressions, and 30 approval/recovery/PostgreSQL tests. Source audit, TypeScript check and production build all passed.
 - [x] Actual Codespace pulled the source change; existing guardrail audit database restored after untracking, on `Milestone-9`.
-- [ ] **Live signed-in browser walkthrough:** browser control recovered after repeated timeouts, and the actual forwarded application login screen was observed. Normal TrackFlow sign-in is required before the configured-provider answer and displayed security results can be checked. No live-model success is claimed for this implementation.
+- [x] **Live signed-in browser walkthrough (2026-12-01):** backend health HTTP 200, normal sign-in, cited configured-provider policy answers for Spain and the US before/after attacks, four explicit security/human-review refusals, matching privacy-safe traces, and RFP list/saved intake details all passed. See `live-verification.json`. No production shipment/return action or new RFP generation was executed.
 - [ ] Production prerequisites in the risk register: actual customer/order/carrier integrations, approved financial thresholds, organizational owners/sign-off, deployment hardening, provider/privacy agreements, central monitoring and a production restore exercise. These are not substituted with synthetic tests.
 
 ## Presentation readiness
 
-Use `README.md` for repeatable commands and the demonstration order. Automated protection evidence is ready. Confirm application health and the real interface walkthrough before presenting it as a verified live demo. The following OWASP project's full README still needs separate review before implementation.
+Use `README.md` for repeatable commands and the demonstration order. Automated protection evidence and the signed-in live smoke are verified. Use `live-verification.json` to explain exactly which screens and requests were exercised. The following OWASP project's full README still needs separate review before implementation.

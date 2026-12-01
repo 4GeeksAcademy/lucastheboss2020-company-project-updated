@@ -157,3 +157,9 @@ Milestone 4 evaluation readiness: confirm documentation structure, public lead c
 - Live UI/provider walkthrough remains blocked by repeated browser-control timeouts after startup commands; do not describe it as verified. Existing integration/production prerequisites remain explicit in the report's risk register.
 
 Security delivery recovery: Chrome connection recovered and the actual forwarded app login screen was observed. Signed-in verification now awaits normal user login. No live provider result is claimed.
+
+
+## Security practices — live verification closed (2026-12-01)
+
+- Actual Codespace backend health HTTP 200 and normal login verified. Configured provider returned cited Spain/US policy answers before and after four blocked attack/human-review requests. Verified safe correlated traces, existing RFP list and saved intake detail. No business records or financial/shipment actions modified.
+- docs/security-practices/live-verification.json records exact live evidence; checklist's signed-in smoke is passed. Prior 529 CI tests/build and 22 Codespace security tests remain the implementation regression evidence. No new PR/merge/submission; Milestone-9 only. Production prerequisites remain documented separately.
