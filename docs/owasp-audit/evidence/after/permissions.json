@@ -1,0 +1,10 @@
+{
+  "backend/.env": "0o600",
+  ".env.local": "0o600",
+  "mcps/.env.local": "0o600",
+  "backend/main.py": "0o644",
+  "backend": "0o755",
+  "services": "0o755",
+  "node_modules": "0o755",
+  ".venv": "0o755"
+}

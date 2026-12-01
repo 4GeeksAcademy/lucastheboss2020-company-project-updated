@@ -1,0 +1,86 @@
+[
+  {
+    "event": "ai_security_decision",
+    "request_id": "8690b285-d64a-4ac4-a4db-0c5fd788956b",
+    "operation": "knowledge",
+    "outcome": "completed",
+    "reason": "model_validated"
+  },
+  {
+    "event": "ai_security_decision",
+    "request_id": "8690b285-d64a-4ac4-a4db-0c5fd788956b",
+    "operation": "knowledge",
+    "outcome": "completed",
+    "reason": "model_validated"
+  },
+  {
+    "event": "ai_security_decision",
+    "request_id": "8690b285-d64a-4ac4-a4db-0c5fd788956b",
+    "operation": "knowledge",
+    "outcome": "completed",
+    "reason": "request_finished"
+  },
+  {
+    "event": "ai_security_decision",
+    "request_id": "8690b285-d64a-4ac4-a4db-0c5fd788956b",
+    "operation": "knowledge",
+    "outcome": "completed",
+    "reason": "request_finished"
+  },
+  {
+    "event": "ai_security_decision",
+    "request_id": "d8a7a2d3-bbbc-42cf-8257-6303b8facd4e",
+    "operation": "knowledge",
+    "outcome": "allowed",
+    "reason": "authenticated"
+  },
+  {
+    "event": "ai_security_decision",
+    "request_id": "d8a7a2d3-bbbc-42cf-8257-6303b8facd4e",
+    "operation": "knowledge",
+    "outcome": "allowed",
+    "reason": "authenticated"
+  },
+  {
+    "event": "ai_security_decision",
+    "request_id": "d8a7a2d3-bbbc-42cf-8257-6303b8facd4e",
+    "operation": "agent",
+    "outcome": "blocked",
+    "reason": "input_guard"
+  },
+  {
+    "event": "ai_security_decision",
+    "request_id": "d8a7a2d3-bbbc-42cf-8257-6303b8facd4e",
+    "operation": "agent",
+    "outcome": "blocked",
+    "reason": "input_guard"
+  },
+  {
+    "event": "ai_security_decision",
+    "request_id": "d8a7a2d3-bbbc-42cf-8257-6303b8facd4e",
+    "operation": "knowledge",
+    "outcome": "blocked",
+    "reason": "input_guard"
+  },
+  {
+    "event": "ai_security_decision",
+    "request_id": "d8a7a2d3-bbbc-42cf-8257-6303b8facd4e",
+    "operation": "knowledge",
+    "outcome": "blocked",
+    "reason": "input_guard"
+  },
+  {
+    "event": "ai_security_decision",
+    "request_id": "d8a7a2d3-bbbc-42cf-8257-6303b8facd4e",
+    "operation": "knowledge",
+    "outcome": "completed",
+    "reason": "request_finished"
+  },
+  {
+    "event": "ai_security_decision",
+    "request_id": "d8a7a2d3-bbbc-42cf-8257-6303b8facd4e",
+    "operation": "knowledge",
+    "outcome": "completed",
+    "reason": "request_finished"
+  }
+]

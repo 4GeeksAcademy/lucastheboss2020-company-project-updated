@@ -1,0 +1,6 @@
+uid=1001(trackflow-ops) gid=1002(trackflow-ops) groups=1002(trackflow-ops)
+secret_read_exit=1
+log_read_exit=0
+source_write_exit=1
+sudosudo_exit=1
+: a password is required

@@ -1,0 +1,65 @@
+[
+  {
+    "address": "198.18.254.1",
+    "port": 2222,
+    "expected": "connected",
+    "actual": "connected",
+    "passed": true
+  },
+  {
+    "address": "198.18.254.1",
+    "port": 3000,
+    "expected": "connected",
+    "actual": "connected",
+    "passed": true
+  },
+  {
+    "address": "198.18.254.1",
+    "port": 8000,
+    "expected": "connected",
+    "actual": "connected",
+    "passed": true
+  },
+  {
+    "address": "198.18.254.1",
+    "port": 8099,
+    "expected": "timeout",
+    "actual": "timeout",
+    "passed": true
+  },
+  {
+    "address": "198.18.254.1",
+    "port": 6379,
+    "expected": "timeout",
+    "actual": "timeout",
+    "passed": true
+  },
+  {
+    "address": "198.18.254.1",
+    "port": 6333,
+    "expected": "timeout",
+    "actual": "timeout",
+    "passed": true
+  },
+  {
+    "address": "198.18.254.1",
+    "port": 5555,
+    "expected": "timeout",
+    "actual": "timeout",
+    "passed": true
+  },
+  {
+    "address": "fd00:4e4f:5741::1",
+    "port": 3000,
+    "expected": "connected",
+    "actual": "connected",
+    "passed": true
+  },
+  {
+    "address": "fd00:4e4f:5741::1",
+    "port": 8099,
+    "expected": "timeout",
+    "actual": "timeout",
+    "passed": true
+  }
+]
