@@ -5,6 +5,8 @@ from fastapi.responses import Response
 from pydantic import BaseModel, ConfigDict, Field
 from sqlmodel import Session, select
 from backend.auth import get_current_user
+from services.security.rate_limit import require_model_budget
+from services.security import audit
 from backend.services import get_user_by_id
 from services.database import engine
 from services.rfp_intake.router import owner
@@ -78,14 +80,14 @@ def assign(ticket_id: UUID, body: Assignment, user: dict = Depends(get_current_u
     return call(store.details, str(ticket_id), owner(user))
 
 
-@router.post("/tickets/{ticket_id}/approvals", status_code=202)
+@router.post("/tickets/{ticket_id}/approvals", status_code=202, dependencies=[Depends(require_model_budget)])
 def start(ticket_id: UUID, user: dict = Depends(get_current_user), store: ApprovalStore = Depends(get_store)):
     call(store.start, str(ticket_id), owner(user))
     dispatch(store, str(ticket_id))
     return call(store.details, str(ticket_id), owner(user))
 
 
-@router.post("/tickets/{ticket_id}/approvals/retry", status_code=202)
+@router.post("/tickets/{ticket_id}/approvals/retry", status_code=202, dependencies=[Depends(require_model_budget)])
 def retry(ticket_id: UUID, user: dict = Depends(get_current_user), store: ApprovalStore = Depends(get_store)):
     data = call(store.details, str(ticket_id), owner(user))
     if not data["sections"]:
@@ -96,16 +98,18 @@ def retry(ticket_id: UUID, user: dict = Depends(get_current_user), store: Approv
     return call(store.details, str(ticket_id), owner(user))
 
 
-@router.post("/tickets/{ticket_id}/approvals/{department}/resume", status_code=202)
+@router.post("/tickets/{ticket_id}/approvals/{department}/resume", status_code=202, dependencies=[Depends(require_model_budget)])
 def resume(ticket_id: UUID, department: str, body: Decision, user: dict = Depends(get_current_user), store: ApprovalStore = Depends(get_store)):
     call(store.respond, str(ticket_id), department, owner(user), body.decision, body.version, body.feedback)
+    audit.record("human_approval", "completed", "human_decision")
     dispatch(store, str(ticket_id))
     return call(store.details, str(ticket_id), owner(user))
 
 
-@router.post("/tickets/{ticket_id}/approvals/arbitrate", status_code=202)
+@router.post("/tickets/{ticket_id}/approvals/arbitrate", status_code=202, dependencies=[Depends(require_model_budget)])
 def arbitrate(ticket_id: UUID, body: Arbitration, user: dict = Depends(get_current_user), store: ApprovalStore = Depends(get_store)):
     call(store.resolve, str(ticket_id), owner(user), body.trigger_id, body.decision, body.feedback)
+    audit.record("human_approval", "completed", "human_decision")
     dispatch(store, str(ticket_id))
     return call(store.details, str(ticket_id), owner(user))
 

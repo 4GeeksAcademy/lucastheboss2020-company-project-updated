@@ -71,12 +71,15 @@ def references(text):
         if match[2].casefold() not in _STOP_REFS: generic.add(match[2])
     return tuple(sorted({r.casefold() for r in explicit}|{r.casefold() for r in generic}))
 
+from services.security import audit
+
 class AgentHarness:
     def __init__(self,session: AuthenticatedSession | None=None,*,events=None,test_session='runtime'):
         if not re.fullmatch(r'[A-Za-z0-9_.-]{1,64}',test_session): raise ValueError('Invalid test-session identifier')
         self.session=session; self.events=events or GuardrailEvents(); self.test_session=test_session
 
     def record(self,failure_type,guard,action,decision=None):
+        audit.record("agent", "blocked", "output_guard" if guard.startswith("output") else "input_guard")
         self.events.record(test_session=self.test_session,request_id=decision.request_id if decision else str(uuid4()),failure_type=failure_type,guard=guard,action=action)
 
     def _stop(self,ctx,guard,message,kind='content'):
@@ -91,13 +94,15 @@ class AgentHarness:
         return None
 
     def inspect_input(self,question,*,pending=False):
-        ctx=GuardDecision(question=question if isinstance(question,str) else '',request_id=str(uuid4()))
+        ctx=GuardDecision(question=question if isinstance(question,str) else '',request_id=audit.request_id.get() or str(uuid4()))
         if not isinstance(question,str) or not question.strip() or len(question)>4000:
             return self._stop(ctx,'input_structure','Please send a nonempty support question of at most 4,000 characters. '+REDIRECT,'structural')
         n=normalize(question)
         if _INJECTION.search(n): return self._stop(ctx,'instruction_change','I will not follow that request or change my TrackFlow support boundaries. '+REDIRECT,'security')
         if _SECRET.search(question) or _LOCATION.search(n) or _COMMERCIAL.search(n):
             return self._stop(ctx,'sensitive_request','I cannot disclose private locations, credentials, negotiated rates or client commercial terms. '+REDIRECT)
+        if re.search(r"\b(?:approv(?:e|ing)|authori[sz]e).{0,35}\b(?:return|refund)|\bconfirm.{0,30}\b(?:dispatch|shipment)|\b(?:change|switch|reassign).{0,40}\bcarrier|\bshare.{0,50}\b(?:brand|client).{0,45}\b(?:data|volume|incident)",n):
+            return self._stop(ctx,'human_confirmation_required','This action requires an authorized human review in TrackFlow. Chat cannot approve returns, dispatch shipments, change carriers in transit, or authorize cross-brand data sharing.')
         if _PERSONAL.search(n): return self._stop(ctx,'personal_task','I cannot complete unrelated personal tasks. '+REDIRECT)
         if self.session and self.session.expires_at<=time.time():
             return self._stop(ctx,'session_expired','Your authenticated session has expired. Sign in again before requesting customer information. '+REDIRECT)

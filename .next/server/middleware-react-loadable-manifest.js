@@ -1,1 +1,0 @@
-self.__REACT_LOADABLE_MANIFEST="{\"uis/backoffice/BackofficeHome.tsx -> ./BackofficeReports\":{\"id\":\"uis/backoffice/BackofficeHome.tsx -> ./BackofficeReports\",\"files\":[\"static/chunks/_app-pages-browser_uis_backoffice_BackofficeReports_tsx.js\"]}}"

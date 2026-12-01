@@ -9,6 +9,7 @@ from typing import Annotated
 from fastapi import APIRouter,Depends,HTTPException,status
 from pydantic import BaseModel,StringConstraints
 from backend.auth import get_current_user
+from services.security.rate_limit import require_model_budget
 from mcps.agent import create_agent_graph
 
 logger=logging.getLogger(__name__)
@@ -34,7 +35,7 @@ class AgentQueryResponse(BaseModel):
     run_id: str | None=None
     elapsed_ms: int | None=None
 
-@router.post('/agent/query',response_model=AgentQueryResponse,summary='Query the secured TrackFlow CX agent')
+@router.post('/agent/query',response_model=AgentQueryResponse,summary='Query the secured TrackFlow CX agent',dependencies=[Depends(require_model_budget)])
 async def query_agent(body:AgentQueryRequest,_user:dict=Depends(get_current_user))->AgentQueryResponse:
     start=time.perf_counter()
     try:

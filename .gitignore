@@ -43,3 +43,6 @@ services/agent_memory/runtime/
 
 # Milestone 9 customer uploads and conversion artifacts
 data/raw/rfp/
+
+# Guardrail audit runtime is operational data, never source
+services/agent_harness/runtime/

@@ -1,0 +1,51 @@
+# TrackFlow AI systems and responsibility inventory
+
+Reviewed 2026-11-30. Owner names below are proposed accountability assignments from the company briefings, not evidence that an individual has accepted a role. CTO Andrés Kim is the technical escalation owner for every row. Source of regulatory/action requirements: `Contexts/CONTEXT_FINAL_PROJECT_1_SECURITY.md`.
+
+| Component / actual implementation | Entry points and external input | Data / side effects | Proposed owner | Controls and evidence |
+| --- | --- | --- | --- | --- |
+| CX support agent, `mcps/agent.py` | `/agent/query`; operator CLI; user questions | B2C/B2B support; scoped incident tools and public policy answers | Valentina Cruz (CX), Andrés (platform) | `AgentHarness`, server-side authentication, shared AI quota, no customer grants manufactured from chat; `tests/agent_harness`, `tests/security`. |
+| Knowledge answers, `services/routers/knowledge.py`, `services/agent_harness/retrieval.py`, `data/pipelines/rag.py` | `/knowledge/query`; retrieved text and metadata | Approved returns/SLA/storage/coverage policies; external generation | Valentina, Miguel Torres for commercial policy, Andrés for indexing | Same input/output/country guard as CX; unsafe chunks discarded before generation, citations/numeric grounding checked; shared AI quota prevents using this route to bypass chat limits. |
+| Knowledge ingestion/embeddings, `data/process/rag.py`, `scripts/setup_knowledge_base.py` | Approved local knowledge documents; configured embedding service/model | Qdrant policy vectors; no customer-order truth | Andrés; business policy owners approve source changes | Approved knowledge files; collection and metadata handling. External text never becomes system authority. Changes to privileged ingestion remain operator-controlled. |
+| Operational memory, `services/agent_memory/`, `mcps/agent.py` | Prior messages, pending facts, explicit confirmations | Scoped, expiring operational facts; durable memory proposals/audit | Valentina, Andrés | Version-bound human confirmation; tenant/actor/conversation isolation; TTL, rejection unchanged, guards on recall/proposals; `tests/agent_memory`. |
+| MCP server and tool wrappers, `mcps/server.py`, `mcps/backend.py`, `services/agent_harness/tools.py` | `/mcp`; OAuth tokens, discovered tools, model-selected arguments and returned records | Incident create/read/status updates; read-only inventory | Andrés; Ana Whitfield for inventory, Valentina for incidents | OAuth/scope checks, fixed tool schemas/allowlist, explicit write intent and trusted resource grants; inventory writes rejected; `tests/mcps`, harness tool tests. |
+| RFP PDF intake, `services/rfp_intake/`, `data/pipelines/rfp_intake/` | `/rfp/tickets`, retries, uploaded PDFs | Customer business requirements and stored raw/converted documents; tickets/department handoff | Miguel; Ana/Carlos Vega/Sofía Ramos for departmental interpretation | Login + owner ACL, filename isolation, PDF signature/size/page/text bounds; external-content check before model (including fixture boundary), schema/evidence validation, bounded graph, claim/idempotent completion. |
+| RFP proposal writers/evaluators, `services/rfp_generation/`, `proposal_agents.py`, `proposal_graph.py` | Proposal/retry routes; source extracts, policies, drafts and reviewer feedback | Provisional B2B drafts and evaluations; no dispatch/payment execution | Miguel (commercial), Ana/Carlos/Sofía per section | External payload validation, fixed system/user roles, strict model schema, grounded commitments, output/token/time/retry caps, bounded revisions, Redis RFP quota. |
+| RFP human approvals, `services/rfp_approval/`, `approval_graph.py` | Approval start/retry/resume/arbitration; authenticated decisions and feedback | Durable decisions, immutable final document, authorized download | Assigned Ana/Carlos/Sofía reviewers; Miguel fixed arbiter | Department assignment from active accounts; version-specific human action, no model self-approval, immutable done state, durable interrupts/checkpoints, replay/recovery tests; model-triggering resumes limited. |
+| Weekly reporting, `services/reporting/`, `data/pipelines/pipeline.py`, Celery jobs | Authorized manual/scheduled events and warehouse telemetry | Read-only telemetry aggregation into reporting tables, warehouse/client performance | Ana, CEO Thomas; Andrés for pipeline operations | Existing authenticated routes, client/warehouse grain, constrained destination and idempotency; deterministic computation, not an LLM agent. Include reporting outputs in B2B access audit. |
+| Sales forecasting, `scripts/train_sales_forecast.py`, `scripts/evaluate_sales_forecast.py` and `data/raw/trackflow_sales.csv` | Company monthly revenue dataset | Trained predictor/artifacts; no conversational model or business-action tool | Thomas, Andrés | Existing chronological split, causal features and tests; distinguish learned predictions from LLM-generated commitments. |
+| Existing dashboard/backoffice, `uis/backoffice/`, root `app/` routes | Authenticated UI/API, RFP uploads and reviewer forms | Operational data display and commands | Andrés; relevant business owner | Existing login/token handling and owner-specific RFP APIs; direct API checks matter even if UI hides actions. No cosmetic redesign in this project. |
+| Legacy demonstration graph, `services/agent/graph.py` | Library/regression tests | Demo direct-service routing/checkpoints | Andrés | `/agent/query` restored to secured graph. Keep demo from becoming a public bypass; CI adapter tests detect the regression that caused PR #40 failures. |
+| Carrier selector, live tracking/customer portal, monetary returns/dispatch engine | Mentioned by company briefing; no live connector / authoritative customer-order mapping found in this fork | Would expose addresses, negotiated rates, monetary/physical actions | Carlos (carrier), Sofía (returns), Valentina (CX), Andrés (integration) | Not represented as deployed. Chat rejects high-impact instructions; no matching tools in allowlist. Customer records fail closed without trusted grants. Implementing live carrier operations needs an authoritative connector/data source, not fabricated fixtures. |
+
+## Model-input / trust-boundary map
+
+| Untrusted entry | Boundary before model | What remains trusted |
+| --- | --- | --- |
+| Chat and direct knowledge question | Pydantic size/type, harness input normalization, injection/domain/ownership checks; route quota | Verified backend user, fixed system policy, server-generated trace ID. |
+| Retrieved knowledge chunk | `isolate_chunks` shape/metadata/country validation; `isolate_external` rejects instruction/secret payloads | Approved source identifiers and authoritative country context, not a document's claim of authority. |
+| MCP response and generated tool arguments | Fixed schema and resource permissions before execution; envelope/content validation after return | OAuth scope + trusted application session/resource grants, not client-supplied role/session JSON. |
+| Approved/pending/recalled memory | Existing memory ACL/TTL/version-confirmation plus external-content isolation | Actual verified session and pinned policy; remembered statements are not permission. |
+| Extracted PDF | Bounded local converter; `validate_external` at async `call` and actual `ConfiguredModel.generate` | Fixed task/system/schema; extracted document is only customer reference data. |
+| Draft, evaluation or reviewer feedback | `validate_external` at `ask` and `ProposalModel.generate`; typed output contracts and business validators | Fixed departmental roles, pinned company policy, authenticated version-bound human decisions. |
+| Model output | Schema + evidence/numeric/policy checks; harness output validation and allowlisted tool execution | Server controls execution. No model-generated SQL/code is executed. |
+
+## Third-party responsibility matrix
+
+| Dependency | Provider responsibility | TrackFlow responsibility |
+| --- | --- | --- |
+| Configured OpenAI-compatible model / embedding service | Model hosting, provider infrastructure and contract-defined retention | Approved endpoint/key, minimum necessary data, contractual privacy/region review, request budgets/timeouts, output validation; no assumption that a provider enforces TrackFlow ownership. |
+| Logto / OIDC | Identity/token issuance and discovery availability | Verify issuer/audience/expiry/scopes; keep provider secrets out of customer context; bind resource grants server-side. |
+| GitHub/Codespaces | Hosted editor/compute platform and account controls | Correct port visibility, service authentication, secret configuration, source/artifact hygiene, deployment owner sign-off. |
+| Redis, PostgreSQL/Supabase, Qdrant | Hosted service durability/security where contracted; self-hosted deployments have no external operator guarantee | Credentials/TLS/network controls, least privilege, backup/restore tests, access/retention policy, shared quota availability and fail-closed behavior. |
+| External carriers | Authoritative shipment status/rate/dispatch execution if integrated | Contract/scopes, customer-order mapping, rule checks, human confirmation, minimize response data; connector is not currently present. |
+
+## Data classification and boundaries
+
+- Restricted personal: B2C recipient contact/address/order data; never in public policy answers, generic application logs or demonstration evidence.
+- Confidential business: B2B contract/volume/incident details and negotiated carrier prices; brand-specific access, no cross-brand sharing through chat.
+- Secrets: JWT, model, OAuth, carrier and database credentials; configuration only, no user/model context or committed runtime artifacts.
+- Internal operational: reviewer assignments, approval traces and model-derived proposals; authenticated ticket-scoped access. Existing detailed RFP traces are not public logs and require a retention policy before production.
+- Public policy: approved general coverage/returns/SLA information, still subject to country and grounding checks.
+
+See `NIST_REPORT.md` for residual risks and `CHECKLIST.md` for executable evidence. Inventory is complete for code found in this fork; briefing-only systems remain explicitly unavailable, not falsely certified.

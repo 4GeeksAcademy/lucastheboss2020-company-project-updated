@@ -1,0 +1,39 @@
+{
+  "date": "2026-11-30",
+  "branch": "Milestone-9",
+  "source_commit": "43e99d2",
+  "github": {
+    "run_id": 46538364442,
+    "url": "https://github.com/4GeeksAcademy/lucastheboss2020-company-project-updated/actions/runs/46538364442",
+    "conclusion": "success",
+    "tests_passed": 529,
+    "groups": {
+      "intake": 32,
+      "proposals": 29,
+      "security_and_prior_regressions": 438,
+      "approvals_recovery_postgres": 30
+    },
+    "source_audit": "passed",
+    "typecheck": "passed",
+    "production_build": "passed"
+  },
+  "codespace": {
+    "source_synced": true,
+    "guardrail_database_backup_restored": true,
+    "security_tests_passed": 22,
+    "security_tests_skipped": 0,
+    "seconds": 20.71,
+    "real_redis_concurrency": "passed"
+  },
+  "live_ui": {
+    "status": "passed",
+    "date": "2026-12-01",
+    "backend_health_http": 200,
+    "normal_sign_in": "passed",
+    "configured_provider_grounded_answers": 2,
+    "blocked_security_cases": 4,
+    "rfp_list_and_saved_intake_details": "passed",
+    "evidence": "live-verification.json"
+  },
+  "production_prerequisites": "See NIST_REPORT.md risk register; not represented as working production integrations."
+}

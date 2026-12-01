@@ -6,6 +6,10 @@ from .ingestion import convert_pdf, DocumentError
 from .graph import create_graph
 
 
+from services.security import audit
+
+
+@audit.workflow("rfp")
 def process_ticket(store, ticket_id, model=None, converter=None):
     claim = store.claim(ticket_id)
     if claim is None:
