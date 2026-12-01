@@ -1,0 +1,6 @@
+{
+  "tool": "pip-audit 2.10.1",
+  "target": "Windows CPython 3.14 installed test environment",
+  "date": "2026-12-01",
+  "packages": []
+}

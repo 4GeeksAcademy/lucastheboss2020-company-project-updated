@@ -65,6 +65,17 @@ jobs:
           tests/pipelines/test_rfp_approval_postgres.py -q --tb=short
       - name: Redacted source and runtime-artifact audit
         run: uv run --no-sync python scripts/audit_security_sources.py
+      - name: OWASP authentication and operational API regressions
+        run: >-
+          uv run --no-sync python -m pytest backend/tests
+          services/incidents/tests/test_manager_api.py services/tests/test_telemetry_report.py
+          -q --tb=short
+      - name: Python installed dependency advisories
+        run: uvx --from pip-audit==2.10.1 pip-audit --path .venv/lib/python3.14/site-packages --progress-spinner off
       - run: npm ci
+      - run: npm audit --audit-level=moderate
+      - run: npm audit --prefix uis/website --audit-level=moderate
+      - run: npm audit --prefix uis/backoffice --audit-level=moderate
+      - run: npm test
       - run: npm run typecheck
       - run: npm run build

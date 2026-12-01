@@ -3,7 +3,7 @@ from uuid import uuid4
 
 import pytest
 from fastapi import HTTPException
-from jose import jwt
+import jwt
 from passlib.hash import bcrypt
 from pydantic import ValidationError
 from tinydb import Query

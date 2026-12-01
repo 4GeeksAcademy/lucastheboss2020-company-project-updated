@@ -5,7 +5,7 @@ import { internalServerError, readJsonObject } from "../../../_request";
 import { candidateMutationError } from "../../validation";
 
 interface RouteContext {
-  params: { id: string };
+  params: Promise<{ id: string }>;
 }
 
 export async function POST(request: NextRequest, { params }: RouteContext) {
@@ -20,7 +20,7 @@ export async function POST(request: NextRequest, { params }: RouteContext) {
 
   let result;
   try {
-    result = addNote(params.id, (parsed.value.body as string | undefined) ?? "");
+    result = addNote((await params).id, (parsed.value.body as string | undefined) ?? "");
   } catch {
     return internalServerError("The note could not be added. Please retry.");
   }

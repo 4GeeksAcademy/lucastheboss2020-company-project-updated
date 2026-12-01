@@ -22,7 +22,7 @@ def get_user_by_email(email: str) -> dict | None:
     return users_table.get(Query().email == email.lower())
 
 
-def create_user(payload: UserCreate) -> dict:
+def create_user(payload: UserCreate, *, is_active: bool = True) -> dict:
     if get_user_by_email(str(payload.email)):
         raise ValueError("Email is already registered")
     user_id = str(uuid4())
@@ -30,7 +30,7 @@ def create_user(payload: UserCreate) -> dict:
         "id": user_id,
         "email": str(payload.email).lower(),
         "hashed_password": bcrypt.hash(payload.password),
-        "is_active": True,
+        "is_active": is_active,
         "role": Role.user.value,
         "created_at": _now(),
     }

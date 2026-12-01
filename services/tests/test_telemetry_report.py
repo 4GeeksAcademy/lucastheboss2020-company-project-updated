@@ -17,6 +17,14 @@ import pytest
 from fastapi.testclient import TestClient
 
 from services.main import app as combined_app
+from backend.auth import get_current_user
+
+
+@pytest.fixture(autouse=True)
+def approved_staff():
+    combined_app.dependency_overrides[get_current_user] = lambda: {"id": "approved-test-staff"}
+    yield
+    combined_app.dependency_overrides.pop(get_current_user, None)
 
 
 @pytest.fixture

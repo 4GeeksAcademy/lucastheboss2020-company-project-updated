@@ -13,10 +13,10 @@ if not logger.handlers:
     handler.setFormatter(logging.Formatter("%(asctime)s %(name)s %(message)s"))
     logger.addHandler(handler)
 request_id = ContextVar("security_request_id", default=None)
-OPERATIONS = {"agent", "knowledge", "rfp", "intake_model", "proposal_model", "human_approval"}
+OPERATIONS = {"agent", "knowledge", "rfp", "intake_model", "proposal_model", "human_approval", "reporting"}
 OUTCOMES = {"allowed", "blocked", "completed", "failed", "pending"}
 REASONS = {"quota", "quota_unavailable", "authenticated", "input_guard", "output_guard",
-           "model_validated", "model_failed", "job_started", "request_finished", "request_failed", "human_decision"}
+           "model_validated", "model_failed", "job_started", "request_finished", "request_failed", "human_decision", "task_access_denied"}
 
 
 def record(operation, outcome, reason, *, correlation=None):

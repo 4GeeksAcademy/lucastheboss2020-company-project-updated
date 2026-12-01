@@ -1,4 +1,5 @@
 import logging
+import os
 from fastapi import FastAPI, Depends, HTTPException, status
 from fastapi.middleware.cors import CORSMiddleware
 from .auth import create_access_token, get_current_user
@@ -61,8 +62,10 @@ install_telemetry(app)
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
-    allow_credentials=True,
+    allow_origins=[origin.strip().rstrip("/") for origin in os.getenv(
+        "CORS_ALLOWED_ORIGINS", "http://localhost:3000,http://localhost:3001"
+    ).split(",") if origin.strip() and origin.strip() != "*"],
+    allow_credentials=False,  # Authorization uses explicit bearer tokens, not cookies.
     allow_methods=["*"],
     allow_headers=["*"],
 )
@@ -102,7 +105,8 @@ def me(user: dict = Depends(get_current_user)):
 @app.post("/users", response_model=RegistrationResponse, status_code=status.HTTP_201_CREATED)
 def register_user(payload: UserCreate):
     try:
-        user = create_user(payload)
+        # A public form is not proof that someone is TrackFlow staff.
+        user = create_user(payload, is_active=False)
     except ValueError as error:
         # Duplicate email conflict (sanitised; no email in the event).
         emit_registration_failed(reason="email_conflict")

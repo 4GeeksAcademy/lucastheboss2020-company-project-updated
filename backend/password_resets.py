@@ -3,7 +3,8 @@ from hashlib import sha256
 from threading import Lock
 from uuid import uuid4
 
-from jose import JWTError, jwt
+import jwt
+from jwt.exceptions import PyJWTError as JWTError
 from passlib.hash import bcrypt
 from tinydb import Query
 

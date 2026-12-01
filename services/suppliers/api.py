@@ -1,4 +1,5 @@
-from fastapi import APIRouter, FastAPI, HTTPException, status
+from fastapi import APIRouter, Depends, FastAPI, HTTPException, status
+from backend.auth import get_current_user
 from .models import (
     RateUpdate,
     StatusUpdate,
@@ -12,7 +13,7 @@ from .models import (
 from .data import get_all, get_one, create, update_rate, update_status, delete_one
 from backend.error_handlers import install_api_error_handlers
 
-router = APIRouter()
+router = APIRouter(dependencies=[Depends(get_current_user)])
 
 
 @router.get("/suppliers", response_model=list[SupplierListRead])

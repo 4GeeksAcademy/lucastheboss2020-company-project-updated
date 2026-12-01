@@ -17,7 +17,8 @@ interface RegisterErrors {
 }
 
 export default function RegisterPage() {
-  const { login, isLoading } = useAuth();
+  const { isLoading } = useAuth();
+  const [registered, setRegistered] = useState(false);
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -62,12 +63,9 @@ export default function RegisterPage() {
         }),
       });
 
-      const { access_token } = await fetchJson<{ access_token: string }>("/api/backend/auth/login", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email: email.trim(), password }),
-      });
-      await login(access_token);
+      setRegistered(true);
+      setPassword("");
+      setConfirmPassword("");
       track("auth_registration_created", { role: "user", region: "US", method: "public_form" });
     } catch (error) {
       let reason = "validation";
@@ -93,7 +91,8 @@ export default function RegisterPage() {
     <div className="flex min-h-screen items-center justify-center bg-gray-50 py-10">
       <form onSubmit={handleSubmit} className="w-full max-w-lg rounded-xl bg-white p-8 shadow-lg space-y-6">
         <h1 className="text-2xl font-bold text-gray-900 text-center">Create TrackFlow Account</h1>
-        <p className="text-center text-sm text-gray-500">Register and continue to protected backoffice views.</p>
+        <p className="text-center text-sm text-gray-500">Request a staff account. TrackFlow must approve access before you can sign in.</p>
+        {registered && <p role="status" className="rounded-md bg-blue-50 p-3 text-sm text-blue-800">Your account request is saved. Contact your TrackFlow administrator for approval, then sign in.</p>}
 
         {errors.form && (
           <div className="rounded-md bg-red-50 p-3 text-sm text-red-700">{errors.form}</div>
@@ -178,7 +177,7 @@ export default function RegisterPage() {
 
         <button
           type="submit"
-          disabled={submitting || isLoading}
+          disabled={submitting || isLoading || registered}
           className="w-full rounded-md bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700 disabled:opacity-50"
         >
           {submitting ? "Creating account…" : "Register"}

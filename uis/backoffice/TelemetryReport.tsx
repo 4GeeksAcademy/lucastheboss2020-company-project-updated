@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useCallback } from 'react';
+import { trackFlowAuthHeaders } from '../../src/utils/auth-headers';
 
 /* ------------------------------------------------------------------ */
 /*  Types                                                              */
@@ -141,7 +142,7 @@ export default function TelemetryReportPage() {
         if (end) params.set('end_date', end);
         const qs = params.toString();
         const url = '/api/telemetry/report' + (qs ? '?' + qs : '');
-        const res = await fetch(url);
+        const res = await fetch(url, { headers: { ...trackFlowAuthHeaders() } });
         if (!res.ok) {
           const text = await res.text().catch(() => 'Unknown error');
           throw new Error(`HTTP ${res.status}: ${text.slice(0, 200)}`);

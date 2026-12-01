@@ -30,6 +30,7 @@ from backend.auth import get_current_user
 from services.celery_app import app as celery_app
 from services.task_storage import read_dlq
 from services.reporting.models import TaskStatusResponse
+from services.security.task_access import require_task_owner
 
 logger = logging.getLogger(__name__)
 
@@ -60,7 +61,8 @@ def get_task_status(
             detail=f"Task '{task_id}' is not a valid UUID.",
         )
 
-    # Fetch the AsyncResult from the Celery result backend (Redis)
+    require_task_owner(task_id, _user)
+    # Authorization must precede every result/DLQ lookup, including pending tasks.
     async_result = celery_app.AsyncResult(task_id)
 
     state: str = async_result.state
@@ -79,13 +81,7 @@ def get_task_status(
 
     # ── FAILURE ─────────────────────────────────────────────────────────
     elif state == "FAILURE":
-        exc = async_result.result  # Exception instance or string
-        if isinstance(exc, BaseException):
-            error_value = str(exc)
-        elif exc is not None:
-            error_value = str(exc)
-        else:
-            error_value = "Unknown failure"
+        error_value = "Task failed. Contact an operator with the task ID."
 
         # Try to recover week_start from the DLQ (it may have been logged
         # by the on_failure handler).
@@ -100,9 +96,9 @@ def get_task_status(
             if isinstance(retry_value, dict):
                 result_value = retry_value
                 week_start = retry_value.get("week_start")
-                error_value = retry_value.get("error")
+                error_value = "Task is retrying."
             elif retry_value is not None:
-                error_value = str(retry_value)
+                error_value = "Task is retrying."
         except Exception:
             pass
 

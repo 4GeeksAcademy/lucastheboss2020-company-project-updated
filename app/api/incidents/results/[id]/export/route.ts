@@ -1,3 +1,4 @@
+import { requireAuthentication } from "../../../../_auth";
 /**
  * GET /api/incidents/results/[id]/export
  *
@@ -5,15 +6,17 @@
  * Uses TrackFlow logistics format (carrier/country/status breakdowns).
  */
 
-import { NextResponse } from 'next/server';
+import { NextRequest, NextResponse } from 'next/server';
 import { getAnalysis } from '../../../data';
 
 export async function GET(
-  _request: unknown,
-  { params }: { params: { id: string } }
-): Promise<NextResponse> {
+  request: NextRequest,
+  { params }: { params: Promise<{ id: string }> }
+): Promise<Response> {
+  const authError = await requireAuthentication(request);
+  if (authError) return authError;
   try {
-    const { id } = params;
+    const { id } = await params;
 
     const analysis = getAnalysis(id);
 
