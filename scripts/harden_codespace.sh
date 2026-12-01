@@ -9,9 +9,15 @@ test -f "$HOME/.ssh/authorized_keys"
 sudo -n true
 # Tracked source only: never recursively change business-data ownership.
 git ls-files -z | while IFS= read -r -d '' file; do
-  test ! -f "$file" || test -L "$file" || chmod go-w "$file"
+  test ! -f "$file" || test -L "$file" || sudo chmod go-w "$file"
 done
-chmod go-w . backend services mcps
+sudo chmod go-w . backend services mcps
+for root in backend services mcps app src uis; do
+  find "$root" -type d \( -name node_modules -o -name .next -o -name __pycache__ \) -prune -o -type d -print0 | sudo xargs -0 -r chmod go-w
+done
+for folder in backend/data services/agent_harness/runtime data/raw/rfp; do
+  test ! -d "$folder" || chmod 700 "$folder"
+done
 for file in backend/.env .env.local mcps/.env.local; do
   test ! -f "$file" || chmod 600 "$file"
 done
