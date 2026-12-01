@@ -2,6 +2,8 @@
 
 Implemented on **Milestone-9**, in the existing company monorepo. No new branch, PR, merge or course submission. User controls review and submission.
 
+After stopping/starting the existing Codespace, restore the protected app with `bash scripts/start_codespace_secure.sh`. This applies the firewall before starting services and preserves existing data; see SERVER_HARDENING for first-time SSH setup and the hosting boundary.
+
 - [Findings and fixes](FINDINGS.md): two independently reproduced critical admission/authorization failures, further access/privacy fixes, dependencies and residual risks.
 - [Thirty-assessment report](OWASP_REPORT.md): ten OWASP 2021 categories × frontend/backend/agent, plus an explicitly labelled 2025 supplement.
 - [Concrete source evidence](SOURCE_EVIDENCE.md): files/functions/line links.
