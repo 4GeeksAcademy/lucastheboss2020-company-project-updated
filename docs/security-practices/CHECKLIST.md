@@ -30,7 +30,7 @@ Code under review: `43e99d2` on `Milestone-9`. Date: 2026-11-30.
 - [x] Actual Codespace: **22/22 security tests passed**, including real Redis, in 20.71 seconds at `43e99d2`.
 - [x] GitHub RFP workflow [46538364442](https://github.com/4GeeksAcademy/lucastheboss2020-company-project-updated/actions/runs/46538364442): **529 tests passed**, comprising 32 intake, 29 proposal, 438 security/prior regressions, and 30 approval/recovery/PostgreSQL tests. Source audit, TypeScript check and production build all passed.
 - [x] Actual Codespace pulled the source change; existing guardrail audit database restored after untracking, on `Milestone-9`.
-- [ ] **Live signed-in browser walkthrough:** blocked by browser-control timeouts. The application startup commands were issued, but backend health, configured-provider answer and displayed results were not confirmed after startup. No screenshot evidence or live-model success is claimed for this implementation.
+- [ ] **Live signed-in browser walkthrough:** browser control recovered after repeated timeouts, and the actual forwarded application login screen was observed. Normal TrackFlow sign-in is required before the configured-provider answer and displayed security results can be checked. No live-model success is claimed for this implementation.
 - [ ] Production prerequisites in the risk register: actual customer/order/carrier integrations, approved financial thresholds, organizational owners/sign-off, deployment hardening, provider/privacy agreements, central monitoring and a production restore exercise. These are not substituted with synthetic tests.
 
 ## Presentation readiness

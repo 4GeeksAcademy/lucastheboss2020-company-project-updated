@@ -58,7 +58,7 @@ These are deliberately labelled synthetic protection tests, not evidence of live
 
 ## Live interface walkthrough to finish
 
-Browser automation lost its connection while connecting to the forwarded Knowledge Assistant. Source is synced, but no live UI/provider success is claimed after startup. Resume from here:
+Browser automation recovered after timeouts and reached the actual forwarded TrackFlow login screen. The code is synced, but the signed-in UI/provider check needs normal TrackFlow sign-in. Resume from here:
 
 1. Confirm existing backend health and the frontend are running; inspect only sanitized error summaries. Keep existing authentication and port visibility.
 2. Sign in normally in the actual forwarded port-3000 application. Open Knowledge Assistant.

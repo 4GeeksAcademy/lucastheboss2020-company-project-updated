@@ -26,8 +26,9 @@
     "real_redis_concurrency": "passed"
   },
   "live_ui": {
-    "status": "blocked",
-    "reason": "Browser and native Chrome control timed out repeatedly after application startup commands. No signed-in screen or live provider result confirmed."
+    "status": "awaiting_normal_sign_in",
+    "login_screen_observed": true,
+    "reason": "Chrome control recovered after timeouts and opened the actual forwarded TrackFlow login. A signed-in screen and live provider result remain unverified."
   },
   "production_prerequisites": "See NIST_REPORT.md risk register; not represented as working production integrations."
 }
