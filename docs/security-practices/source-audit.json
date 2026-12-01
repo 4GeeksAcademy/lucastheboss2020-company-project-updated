@@ -1,6 +1,6 @@
 {
   "scope": "current tracked UTF-8 source up to 2 MB; not Git history or external vaults",
-  "files_scanned": 680,
+  "files_scanned": 686,
   "credential_findings": [],
   "tracked_private_or_runtime_artifacts": [],
   "limitations": "Pattern and Python-literal review is not proof that every arbitrary-format secret is absent. Binary datasets, Git history and provider consoles require separate review."
