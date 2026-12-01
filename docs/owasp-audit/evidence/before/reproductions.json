@@ -21,6 +21,15 @@
       ".env.local": "666",
       "mcps/.env.local": "600"
     },
-    "notes": "No secrets or customer response bodies collected. Root authentication was not established before remediation; root-login permissive effective setting is the finding."
+    "notes": "No secrets or customer response bodies collected. Root authentication was not established before remediation; root-login permissive effective setting is the finding.",
+    "supplier_list_anonymous": 200,
+    "incident_backend_list_anonymous": 200,
+    "telemetry_report_anonymous": 200,
+    "source_modes": {
+      "backend/main.py": "666",
+      "backend": "777",
+      "services": "777"
+    },
+    "api_log_mode": "646"
   }
 }

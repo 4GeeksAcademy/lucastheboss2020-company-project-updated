@@ -218,7 +218,15 @@ def test_interrupted_evaluation_resumes_saved_draft_without_spending_attempt(rea
     after = store.details(t.ticket_id, "alice")["proposal"]
     assert after["state"] == "complete"
     assert all(a["version"] == 1 for a in after["attempts"])
-    assert not any(schema for schema, payload in model.calls if "feedback_for_generator" in payload)
+    # A failing department can cancel a sibling before its first draft is saved.
+    # Only persisted drafts must be reused; an unsaved sibling still needs v1.
+    saved = {a["department_id"] for a in before["attempts"]}
+    generated = {payload["department_id"] for _, payload in model.calls if "feedback_for_generator" in payload}
+    assert saved
+    assert not saved.intersection(generated)
+    recovered = {(a["department_id"], a["version"]): a["draft"] for a in after["attempts"]}
+    for attempt in before["attempts"]:
+        assert recovered[(attempt["department_id"], attempt["version"])] == attempt["draft"]
 
 
 def test_claim_and_stale_worker_fencing(ready):

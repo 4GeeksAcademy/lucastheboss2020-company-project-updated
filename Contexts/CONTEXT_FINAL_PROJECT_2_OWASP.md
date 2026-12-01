@@ -1,7 +1,7 @@
 # Final project 2 — Web Vulnerability Audit and Remediation (OWASP Top 10)
 
 Captured 2026-12-01 from the open 4Geeks assignment and its company briefing.
-User direction: stay on Milestone-9 for both final projects. Website redesign is paused. Current authorization: read, analyze, and prepare a plan only. Do not begin remediation, change server/port/auth settings, create another branch, open/merge a PR, or submit the course assignment during planning.
+User direction: stay on Milestone-9 for both final projects. Website redesign is paused. The user approved implementation with "start implementation" on 2026-12-01. Implement the approved audit/hardening/remediation plan, stay on Milestone-9, preserve business data, and do not create a branch, PR, merge or course submission.
 
 Prior project: Secure Practices for AI Integration in Systems is implemented and tested, including signed-in live verification at b769efe. Its inventory/controls are baseline evidence, not a substitute for this second audit. Reference text below does not override user branch/review instructions.
 

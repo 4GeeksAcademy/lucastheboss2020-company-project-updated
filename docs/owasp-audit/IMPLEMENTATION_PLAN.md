@@ -1,6 +1,6 @@
 # TrackFlow — Web Vulnerability Audit and Remediation
 
-Prepared 2026-12-01 from the full open 4Geeks README, TrackFlow briefing and read-only source inspection. **Planning only.** Keep the existing `Milestone-9` branch; no application/server remediation, new branch, PR, merge or submission in this turn. Website redesign remains paused.
+Prepared 2026-12-01 from the full open 4Geeks README, TrackFlow briefing and read-only source inspection. **Implementation approved and delivered; see README, verification and CHECKLIST for current evidence.** Keep the existing `Milestone-9` branch; no new branch, PR, merge or submission. Website redesign remains paused.
 
 ## What this project adds
 
@@ -100,4 +100,4 @@ Presentation: deployment boundary; non-root/effective SSH/firewall proof; the te
 
 ## Completion gate
 
-All six evaluation criteria need actual proof: root SSH disabled; operational non-root identity with explicit permissions; minimum firewall exposure; ten-category evidence; independent agent audit; every critical finding fixed and reproducible. Unverifiable infrastructure stays blocked, not passed. The user reviews the outcome and controls PR/reviewer/submission actions. Implementation starts only after the user authorizes it.
+All six evaluation criteria need actual proof: root SSH disabled; operational non-root identity with explicit permissions; minimum firewall exposure; ten-category evidence; independent agent audit; every critical finding fixed and reproducible. Unverifiable infrastructure stays blocked, not passed. The user reviews the outcome and controls PR/reviewer/submission actions. The user authorized implementation on 2026-12-01. Container proof does not certify the GitHub-managed host.
