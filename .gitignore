@@ -46,3 +46,6 @@ data/raw/rfp/
 
 # Guardrail audit runtime is operational data, never source
 services/agent_harness/runtime/
+
+# Rebuilt by editable installs; never an authoritative dependency manifest.
+*.egg-info/

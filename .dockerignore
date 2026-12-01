@@ -11,6 +11,7 @@
 **/build
 **/*.log
 .venv/
+**/*.egg-info
 backend/data/
 services/agent_harness/runtime/
 data/uploads/
