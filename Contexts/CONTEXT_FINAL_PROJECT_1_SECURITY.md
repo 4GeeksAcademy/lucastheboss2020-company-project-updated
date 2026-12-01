@@ -191,3 +191,14 @@ NIST organizes cybersecurity management into six functions: **Govern** (policy a
 ---
 
 This and many other projects are built by students as part of the [Coding Bootcamps](https://4geeks.com/) at 4Geeks Academy. By [@marcogonzalo](https://github.com/marcogonzalo) and [other contributors](https://github.com/4GeeksAcademy/ai-engineering-company-project-monorepo/graphs/contributors). Find out more about [AI Engineering](https://4geeks.com/en/career-programs/ai-engineering) and [Agents and Automations with AI](https://4geeks.com/en/career-programs/agents-and-automations-with-artificial-intelligence).
+
+
+## Implementation checkpoint — 2026-11-30
+
+- User authorized implementation and later resumed it. Website redesign remains paused; all commits target Milestone-9. No PR opened/merged or assignment submitted.
+- Code commit `43e99d2` implements shared Redis AI quotas (chat/knowledge 30/60s, model-triggering RFP routes 30/600s), same guarded RAG boundary on direct knowledge route, RFP external-content validation before model calls, bounded intake provider calls, explicit chat human-review handoff for high-impact actions, safe correlated decision/job logs and CI source scans.
+- Generated `.next` and guardrail database are untracked/ignored. The actual Codespace guardrail SQLite was backed up outside the repository, source fast-forwarded from f296b13 to 43e99d2, and the audit database restored successfully.
+- Real Codespace security suite: 22 passed, zero skipped (including real Redis concurrency). GitHub RFP run 46538364442: 529 passed (32 intake + 29 proposal + 438 security/prior regressions + 30 approval/recovery/PostgreSQL), source audit, typecheck and production build passed.
+- Full inventory, company-specific NIST report, evaluation checklist, reproducible presentation guide, source scan and verification metadata live under `docs/security-practices/`.
+- Live signed-in UI/provider walkthrough remains unverified: frontend/backend startup commands were issued, then browser and native Chrome control repeatedly timed out. Do not claim health, login or a live model answer was observed. Resume with existing browser connection and actual port-3000 app; preserve authentication/port settings and do not display credentials.
+- Missing authoritative customer-order/carrier/returns integrations, business thresholds, production retention/monitoring/provider/legal sign-off and real disaster recovery are explicitly documented prerequisites, not fabricated working features. The second OWASP project's README still requires separate review.

@@ -147,3 +147,11 @@ Milestone 4 evaluation readiness: confirm documentation structure, public lead c
 - Verification: `npm run typecheck` passed locally and in Codespaces. The real forwarded port-3000 page loaded all 15 suppliers; Spain returned 7; Spain + Warehouse Supplies showed the filtered empty state; Clear filters restored 15. Rate edit opened and Cancel closed without writing data. Registration opened/closed on desktop and at 320px. Chrome screenshots verified desktop and 390px supplier cards; 390px and 320px had no document horizontal overflow. Temporary viewport overrides were cleared.
 - The console's remaining React warning references extension-injected body attributes (`__processed_*`, `bis_register`). No supplier request failure was observed. Do not suppress application errors or weaken authentication to hide this extension warning.
 - Source change: `a6274d0`, pushed and pulled into the actual Codespace. Existing unrelated Codespace edits and generated `.next` output were preserved.
+
+
+## Final project 1 — secure AI practices (2026-11-30)
+
+- Implemented code commit `43e99d2` on Milestone-9; see `Contexts/CONTEXT_FINAL_PROJECT_1_SECURITY.md` and `docs/security-practices/` for scope, inventory, NIST report, checklist and presentation commands. Website redesign paused; no PR/merge/submission.
+- Shared atomic Redis budgets cover model-triggering APIs; direct knowledge reuses CX guards; RFP external payloads checked before model calls; high-impact chat requests require human handoff; safe correlated security/model/job/human-decision logs and source scanning added. Generated build/runtime artifacts are untracked, with Codespace audit DB backed up and restored.
+- Actual Codespace: 22 security tests pass with real Redis. GitHub run 46538364442: all 529 tests, source scan, typecheck and production build pass.
+- Live UI/provider walkthrough remains blocked by repeated browser-control timeouts after startup commands; do not describe it as verified. Existing integration/production prerequisites remain explicit in the report's risk register.

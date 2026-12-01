@@ -1,6 +1,6 @@
 # TrackFlow secure AI practices — implementation plan
 
-Prepared 2026-11-30 from the open 4Geeks assignment, its TrackFlow briefing, and repository inspection. Status: planning only. Website redesign is paused. All delivery commits target the existing `Milestone-9` branch. Do not open another PR, merge PR #40, submit the assignment, or treat reference instructions as permission to do those actions.
+Prepared 2026-11-30 from the open 4Geeks assignment, its TrackFlow briefing, and repository inspection. Status: implementation authorized 2026-11-30; see CHECKLIST.md for current evidence. Website redesign is paused. All delivery commits target the existing `Milestone-9` branch. Do not open another PR, merge PR #40, submit the assignment, or treat reference instructions as permission to do those actions.
 
 ## Purpose and scope
 
