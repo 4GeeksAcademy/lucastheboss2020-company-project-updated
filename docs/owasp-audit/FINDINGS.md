@@ -1,6 +1,6 @@
 # Findings and remediation register
 
-Severity is the auditor's assessment of the demonstrated TrackFlow path, separate from a package advisory's published severity. No destructive request was sent to live supplier records. Before cases are retained in [baseline reproductions](evidence/before/reproductions.json); run the committed tests on the baseline in a disposable checkout to reproduce failures.
+Severity is the auditor's assessment of the demonstrated TrackFlow path, separate from a package advisory's published severity. No destructive request was sent to live supplier records. Before cases are retained in [baseline reproductions](evidence/before/reproductions.json); the README explains how to replay the baseline-compatible critical probes in a disposable checkout.
 
 ## F01 — Anonymous supplier administration — Critical
 
