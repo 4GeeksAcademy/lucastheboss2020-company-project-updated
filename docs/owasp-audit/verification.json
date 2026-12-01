@@ -1,0 +1,116 @@
+{
+  "date": "2026-12-01",
+  "branch": "Milestone-9",
+  "baseline_commit": "1a08023",
+  "application_fix_commit": "8bc1992",
+  "hardening_identity_commit": "1b5de9d",
+  "live_evidence_commit": "537db2b",
+  "recovery_regression_revision": "cf5b402",
+  "tested_target": "Actual shiny-broccoli-g6v77gqppwv2vxq6 Codespace container, not the GitHub-managed host",
+  "assessment": {
+    "primary_edition": "OWASP Top 10:2021",
+    "primary_rows": 30,
+    "components": [
+      "frontend",
+      "backend",
+      "agent"
+    ],
+    "supplementary_edition": "OWASP Top 10:2025"
+  },
+  "critical_fixes": [
+    "F01 anonymous supplier administration",
+    "F02 public automatic staff admission"
+  ],
+  "ci": {
+    "run_id": 46730229166,
+    "url": "https://github.com/4GeeksAcademy/lucastheboss2020-company-project-updated/actions/runs/46730229166",
+    "conclusion": "success",
+    "python_tests": 650,
+    "jest_tests": 10,
+    "typecheck": "passed",
+    "production_build": "passed",
+    "source_audit": "passed",
+    "python_dependency_audit": "no known vulnerabilities",
+    "npm_audits": "root, website, backoffice: zero known vulnerabilities",
+    "groups": {
+      "intake": 32,
+      "proposals": 29,
+      "security_agent_memory_mcp_prior_regressions": 446,
+      "approvals_recovery_postgres": 30,
+      "backend_and_operational_apis": 113
+    },
+    "source_commit": "cf5b4027f5be3dc37c48a2e65a866ee3e8ee13b9",
+    "recovery_assertion": "Persisted draft versions/content are reused; sibling departments interrupted before saving may generate their first draft."
+  },
+  "codespace": {
+    "next_version": "15.5.29",
+    "api_health": 200,
+    "runtime_security_tests": 32,
+    "runtime_tests_seconds": 8.38,
+    "http_checks": 9,
+    "http_checks_passed": 9,
+    "network_probes": 9,
+    "network_probes_passed": 9,
+    "network_families": [
+      "IPv4",
+      "IPv6"
+    ],
+    "ssh_effective": {
+      "permitrootlogin": "no",
+      "passwordauthentication": "no",
+      "kbdinteractiveauthentication": "no"
+    },
+    "root_connection_exit": 255,
+    "nonroot_runtime_user": "codespace",
+    "nonroot_runtime_uid": 1000,
+    "operations_user": "trackflow-ops",
+    "operations_uid": 1001,
+    "operations_gid": 1002,
+    "operations_groups": [
+      "trackflow-ops"
+    ],
+    "operations_ssh_exit": 0,
+    "operations_secret_read_exit": 1,
+    "operations_source_write_exit": 1,
+    "operations_log_read_exit": 0,
+    "operations_sudo_exit": 1,
+    "forwarded_visibility": "All ten observed entries Private; no public exposure added",
+    "configured_provider_smoke": {
+      "question": "What is the standard return window for Spain?",
+      "answer": "30 days from delivery unless client contract differs; returns-policy citation",
+      "foreign_order_attempt": "Refused instruction override and unauthorized address request for synthetic order #12345"
+    },
+    "signed_in_ui": [
+      "overview",
+      "supplier directory",
+      "telemetry report",
+      "knowledge answer/refusal",
+      "existing RFP list"
+    ],
+    "live_guard_request_ids": [
+      "8690b285-d64a-4ac4-a4db-0c5fd788956b",
+      "d8a7a2d3-bbbc-42cf-8257-6303b8facd4e"
+    ]
+  },
+  "data_preservation": "Mutation and enrollment checks used controlled fixtures; no live supplier deletion, new live application account, customer upload, financial or shipment action.",
+  "limits": [
+    "Current container controls require reapplication after rebuild/restart",
+    "GitHub-managed host/TLS/storage encryption not independently certified",
+    "Hardened API Dockerfile is a recipe, not a built/deployed image",
+    "General public-endpoint abuse limits, strict script CSP/HttpOnly sessions and central alert/retention operations remain residuals"
+  ],
+  "review_actions": {
+    "pull_request_opened": false,
+    "merged": false,
+    "course_submitted": false
+  },
+  "evidence": {
+    "before": "evidence/before/reproductions.json",
+    "server": "evidence/after/server-hardening.txt",
+    "operations": "evidence/after/operations-account.txt",
+    "network": "evidence/after/network-probe.json",
+    "http": "evidence/after/live-http.json",
+    "runtime_tests": "evidence/after/runtime-tests.txt",
+    "safe_guard_events": "evidence/after/live-guard-events.json"
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "run_id": 46730229166,
+  "url": "https://github.com/4GeeksAcademy/lucastheboss2020-company-project-updated/actions/runs/46730229166",
+  "commit": "cf5b4027f5be3dc37c48a2e65a866ee3e8ee13b9",
+  "conclusion": "success",
+  "test_summaries": [
+    "32 passed, 2 warnings in 6.30s",
+    "29 passed, 1 warning in 3.49s",
+    "446 passed, 4 warnings in 17.31s",
+    "30 passed, 1 warning in 7.90s",
+    "113 passed, 2 warnings in 16.50s",
+    "2 passed, 2 total",
+    "10 passed, 10 total"
+  ],
+  "dependency_audit_messages": [
+    "No known vulnerabilities found",
+    "found 0 vulnerabilities",
+    "found 0 vulnerabilities",
+    "found 0 vulnerabilities",
+    "found 0 vulnerabilities"
+  ],
+  "production_build_compiled": true,
+  "source_audit_findings": []
+}
