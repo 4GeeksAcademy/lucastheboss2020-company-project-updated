@@ -24,7 +24,7 @@
 .workspace fieldset { border: 1px solid var(--track-border); padding: 1rem; border-radius: 8px; }
 .workspace input:not([type=checkbox]), .workspace select, .workspace textarea { max-width: 100%; }
 .inbox { border: 1px solid var(--track-border); border-radius: 12px; background: #fff; padding: .35rem 1.3rem; margin-bottom: 1.2rem !important; }
-.stages { display: flex; gap: .5rem; padding: .75rem 0 1.2rem; flex-wrap: wrap; }
+.stages { display: flex; gap: .5rem; padding: .75rem 0 1.2rem; flex-wrap: wrap; position: sticky; top: 76px; z-index: 5; background: var(--track-surface, #f5f8fa); }
 .stages button { display: flex; gap: .5rem; align-items: center; flex: 1 1 140px; justify-content: center; }
 .stages span { border: 1px solid currentColor; border-radius: 50%; width: 23px; height: 23px; display: grid; place-items: center; font-size: .7rem; }
 .current { background: var(--track-blue); color: white; }

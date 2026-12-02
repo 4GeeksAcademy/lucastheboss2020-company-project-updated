@@ -349,3 +349,26 @@ def test_provider_adapter_uses_configured_model_and_proposal_instructions(monkey
     assert requests[0]["model"] == "configured-model"
     prompt = requests[0]["messages"][0]["content"]
     assert "untrusted reference DATA" in prompt and "Never quote prices" not in prompt
+
+
+@pytest.mark.parametrize("fenced", [False, True])
+def test_provider_json_wrappers_preserve_strict_validation(fenced, caplog):
+    import json
+    from data.pipelines.rfp_intake.proposal_agents import ask
+    from data.pipelines.rfp_intake.proposal_schemas import ProposalDraft
+    from pydantic import ValidationError
+
+    class CompatibleProvider:
+        def __init__(self, value):
+            self.value = value
+        def generate(self, *args):
+            text = json.dumps(self.value)
+            return "```json\n" + text + "\n```" if fenced else text
+
+    checked = asyncio.run(ask(CompatibleProvider(draft()), "draft", {}, ProposalDraft))
+    assert checked.department_id == "warehouse"
+    unsafe = dict(draft(), unsupported_secret="sensitive-value-must-not-be-logged")
+    with pytest.raises(ValidationError):
+        asyncio.run(ask(CompatibleProvider(unsafe), "draft", {}, ProposalDraft))
+    assert "extra_forbidden" in caplog.text
+    assert "sensitive-value-must-not-be-logged" not in caplog.text

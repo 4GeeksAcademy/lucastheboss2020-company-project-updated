@@ -2,6 +2,7 @@
 
 import asyncio
 import json
+import logging
 import re
 from pathlib import Path
 from .schemas import LABELS
@@ -66,7 +67,21 @@ def policies():
 async def ask(model, role, payload, schema):
     validate_external(payload, operation="proposal_model")
     result = await asyncio.to_thread(model.generate, role, payload, schema)
-    checked = schema.model_validate_json(result) if isinstance(result, str) else schema.model_validate(result)
+    if isinstance(result, str):
+        result = result.strip()
+        # Some compatible providers wrap valid JSON in a Markdown code block.
+        # Remove only the outer wrapper; retain all strict schema/grounding checks.
+        match = re.fullmatch(r"```(?:json)?\s*\n?(.*?)\n?```", result, re.S)
+        if match:
+            result = match.group(1).strip()
+    try:
+        checked = schema.model_validate_json(result) if isinstance(result, str) else schema.model_validate(result)
+    except Exception as exc:
+        from pydantic import ValidationError
+        types = sorted({e["type"] for e in exc.errors()}) if isinstance(exc, ValidationError) else [type(exc).__name__]
+        logging.getLogger(__name__).warning("Proposal response rejected: schema=%s error_types=%s", schema.__name__, types)
+        audit.record("proposal_model", "failed", "model_failed")
+        raise
     audit.record("proposal_model", "completed", "model_validated")
     return checked
 
