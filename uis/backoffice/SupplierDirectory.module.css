@@ -9,7 +9,7 @@
 .panelHeader h2 { font-size: 1rem; margin: 0 0 .35rem; }
 .panelHeader p { margin: 0; font-size: .72rem; color: var(--track-muted); }
 .panelHeader button { font-size: .68rem; min-height: 36px; padding: .45rem .75rem; }
-.filters { display: flex; flex-wrap: wrap; align-items: end; gap: 1rem; padding: 1rem 1.5rem; border-block: 1px solid var(--track-border); background: #f8fafb; }
+.filters { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 1rem; padding: 1rem 1.5rem; border-block: 1px solid var(--track-border); background: #f8fafb; }
 .filters > div { flex: 0 1 240px; min-width: 180px; }
 .filters label { display: block; color: var(--track-muted); font-size: .67rem; font-weight: 600; margin-bottom: .35rem; }
 .filters select { min-height: 42px; padding: .55rem .7rem; font-size: .75rem; background: white; }

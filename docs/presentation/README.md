@@ -18,7 +18,7 @@ Never claim unmeasured time savings, automatic lead-to-RFP integration, real emp
 
 ## Cold-start and recording preflight
 
-1. Open the existing Codespace on Milestone-9. Start `bash scripts/start_codespace_secure.sh` from its repository terminal. This reapplies container protections and starts storage, the RFP worker, API and website. It must report the worker ready, not just API health.
+1. Open the existing Codespace on Milestone-9. For recording, run `bash scripts/start_codespace_secure.sh --recording` from its repository terminal. This reapplies container protections, starts storage, the RFP worker and API, stops only this checkout's verified Next.js preview and builds/starts the production website on port 3000. It must report the worker ready, not just API health. A recording build requires at least 1 GB free. For ordinary development, omit `--recording`.
 2. If Docker reports a writable-layer failure, preserve named data volumes and diagnose first. Do not run volume deletion/prune/reset commands. Current disk pressure also needs monitoring: `df -h /workspaces`.
 3. Open the forwarded port-3000 website in Chrome. Log in off camera. Do not show credentials, environment files or private customer information.
 4. Open a saved request. Each stage has a stable URL containing the request and stage. Rehearse Analysis → Drafts → Human review → Final proposal. Ensure the provider has actually returned output and the current versions have genuine authorized approvals.
@@ -40,3 +40,9 @@ Use the instructor's current [capstone instructions](https://github.com/4GeeksAc
 ## Verification boundaries
 
 Automated fixtures prove behavior; they are not evidence of live provider availability or real employee approval. Keep live verification and remaining blockers explicit in the delivery notes.
+
+## Approved demo staff and rehearsal
+
+On 2026-12-02 the user explicitly authorized two labelled demo accounts with normal backoffice access. The operator rehearsal in `scripts/prepare_presentation_demo.py` requires an explicit staff-access flag before creating those accounts. It uses public registration, trusted local activation, normal password sign-ins and the same protected RFP commands as the website. It operates only on its saved `presentation-example-` request. No fixture model, minted user token, forced pass or direct RFP state update is used. Decisions by these accounts are simulated department decisions for a course example, not actual employee endorsements or a customer offer.
+
+Runtime credentials, short-lived owner token, logs and downloaded proposal are stored under the owner-only `/tmp/trackflow-presentation/` directory, never in source control. Do not show that directory's credential files during recording. The demo staff accounts persist in the existing account database; do not reset unrelated accounts.

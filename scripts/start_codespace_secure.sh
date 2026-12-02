@@ -2,6 +2,11 @@
 # Restore this development target after a Codespace stop/start. No data reset.
 set -euo pipefail
 umask 077
+recording=false
+if [ "${1:-}" = --recording ]; then
+  recording=true
+  shift
+fi
 cd "$(dirname "$0")/.."
 test "$(id -un)" = codespace
 bash scripts/harden_codespace.sh "$@"
@@ -31,8 +36,19 @@ if ! curl --max-time 3 -fsS http://127.0.0.1:8000/health >/dev/null 2>&1; then
     > /tmp/trackflow-security-api.log 2>&1 &
   echo "$!" > "$log_dir/api.pid"
 fi
+if "$recording"; then
+  available_kb=$(df -Pk . | awk 'NR==2 {print $4}')
+  if [ "$available_kb" -lt 1048576 ]; then
+    echo 'Recording build needs at least 1 GB free. Preserve business data and remove obsolete download caches first.' >&2
+    exit 1
+  fi
+  .venv/bin/python scripts/stop_codespace_preview.py
+  npm run build
+fi
 if ! curl --max-time 3 -fsS http://127.0.0.1:3000/login >/dev/null 2>&1; then
-  nohup npm run dev -- --hostname 0.0.0.0 --port 3000 \
+  mode=dev
+  if "$recording"; then mode=start; fi
+  nohup node node_modules/next/dist/bin/next "$mode" --hostname 0.0.0.0 --port 3000 \
     > /tmp/trackflow-security-web.log 2>&1 &
   echo "$!" > "$log_dir/web.pid"
 fi

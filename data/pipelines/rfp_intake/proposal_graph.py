@@ -1,6 +1,7 @@
 """Dedicated proposal subgraph: department fanout and independent bounded optimization loops."""
 
 import asyncio
+import logging
 import operator
 from typing import Annotated, TypedDict
 from langgraph.graph import StateGraph, START, END
@@ -117,6 +118,11 @@ def process_proposal(store, ticket_id, model=None):
         )
         store.finish(ticket_id, token, result["sections"])
         return {"ticket_id": ticket_id, "status": "complete"}
-    except Exception:
+    except Exception as exc:
+        known = {"Evaluator returned an unknown rule ID": "unknown_rule_id",
+                 "Generator cited an unknown policy source": "unknown_policy_source",
+                 "Generator returned the wrong department": "wrong_department",
+                 "Incomplete proposal handoff": "incomplete_handoff"}
+        logging.getLogger(__name__).warning("Proposal workflow stopped: exception_type=%s reason=%s", type(exc).__name__, known.get(str(exc), "processing_error"))
         store.fail(ticket_id, token)
         raise RuntimeError("Proposal processing interrupted; saved drafts and evaluations are retained.") from None
