@@ -121,6 +121,7 @@ class DepartmentGenerator:
             "a volume tier table, and open questions. Match the structured terms to the actual prose. "
             "Reference only these exact policy source_ids: " + ", ".join(context["policy_sources"]) + ". "
             "Never claim pending discounts are approved. Keep capacity and customer_total_cost null when unconfirmed. "
+            "State the supported currency code explicitly in the prose. Include the applicable SLA and its policy exceptions, scoped to contracted delivery rather than expanding the customer's request. "
             "Evidence for a structured quantity must be an exact supplied quotation containing its magnitude, unit and time basis.",
             payload,
             ProposalDraft,
@@ -184,11 +185,13 @@ async def evaluate_relevance(model, context, draft):
         model,
         "Evaluate relevance. Compare this section against EACH assigned key_aspect. "
         "List specific missing requirements or unsupported claims. Explicitly flag invented volumes, capacity, dates or services. "
+        "Company policy statements grounded in policy_sources are supported. Distinguish those from unconfirmed customer-specific commitments. "
         "An honest open question may address missing customer data, but cannot replace a supported requested service.",
         {
             "department_id": context["department_id"],
             "metadata": context["metadata"],
             "key_aspects": context["key_aspects"],
+            "policy_sources": context["policy_sources"],
             "draft": draft,
         },
         RelevanceResult,

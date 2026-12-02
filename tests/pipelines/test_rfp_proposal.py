@@ -395,3 +395,11 @@ def test_ungrounded_source_correction_is_bounded_and_never_accepted():
     with pytest.raises(ValueError, match="unknown policy source"):
         asyncio.run(GENERATORS["warehouse"].generate(invalid, context()))
     assert len(invalid.calls) == 2
+
+
+def test_relevance_receives_the_same_pinned_policy_sources():
+    from data.pipelines.rfp_intake.proposal_agents import evaluate_relevance
+    model = ProposalFixture()
+    result = asyncio.run(evaluate_relevance(model, context(), draft()))
+    assert result["pass"]
+    assert model.calls[0][1]["policy_sources"] == policies()
