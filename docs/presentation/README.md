@@ -1,5 +1,7 @@
 # TrackFlow recording guide
 
+The completed course example is ready for rehearsal: [open the approved proposal](https://shiny-broccoli-g6v77gqppwv2vxq6-3000.app.github.dev/uis/backoffice/rfp?ticket=3987327e-f1ae-47ee-9bb9-b3b7ab35a145&stage=final). The Codespace must be running and normal sign-in is required. See [verified results and limitations](LIVE_VERIFICATION.md). Use its five stage buttons to tell the story; clearly explain that department reviewers are demo accounts.
+
 ## One story, five minutes
 
 | Time | Screen and explanation |

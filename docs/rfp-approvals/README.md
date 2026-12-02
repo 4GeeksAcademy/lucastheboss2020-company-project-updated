@@ -72,8 +72,8 @@ uv run python -m pytest tests/pipelines/test_rfp_approval_postgres.py -q
 
 The existing `TrackFlow RFP intake` GitHub Actions workflow runs both suites, PostgreSQL tests, prior intake/proposal/agent/MCP regressions, typecheck and production build.
 
-## Evidence and remaining live verification
+## Live verification
 
-Local deterministic integration checks do not establish that the Codespace's configured model, Supabase connection and Celery worker all work together. The last observed Codespaces access was blocked by the organization billing/budget issue. Recheck access and then run a real sample PDF through all three parts using the existing provider and actual reviewer accounts before claiming live-environment completion. Preserve the original Codespace's unrelated uncommitted agent-route/runtime changes when synchronizing.
+On 2026-12-02 the running Codespace completed a real configured-provider course sample through all three parts: request `3987327e-f1ae-47ee-9bb9-b3b7ab35a145` reached `done`; two user-authorized normal-login demo reviewers approved warehouse version 1 and reverse version 3. The protected final-document endpoint returned HTTP 200, and Chrome downloaded the approved Markdown. These are simulated department decisions on a course example, not employee endorsements. See [live verification](../presentation/LIVE_VERIFICATION.md) for evidence and boundaries. Automated browser file selection remains blocked by the extension's file-URL permission; the public course PDF was submitted through the normal authenticated upload API. No model fixtures or forced workflow passes were used in this run.
 
 Sources: [Part 3 assignment](https://github.com/4GeeksAcademy/ai-engineering-syllabus/blob/main/content/projects/ai-eng-milestone-agentic-workflows-produce/README.md), [TrackFlow briefing](https://github.com/4GeeksAcademy/ai-engineering-syllabus/blob/main/content/contexts/09-agentic-workflows/trackflow-BRIEFING.md).

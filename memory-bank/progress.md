@@ -1,5 +1,13 @@
 # TrackFlow Progress
 
+## Capstone presentation readiness — 2026-12-02
+
+- Implemented and pushed actual website improvements, operational recovery, strict model-quality corrections and recording guide on Milestone-9; no PR, merge or submission.
+- Running Codespace production build, API, Redis, Qdrant and reporting/RFP worker verified. Durable checkpoints and business database use compatible Psycopg settings without changing credentials or weakening authentication.
+- Configured-provider sample 3987327e-f1ae-47ee-9bb9-b3b7ab35a145 completed all three RFP parts. Normal-login demo reviewers approved warehouse v1 and reverse v3, final state done, protected export HTTP 200 and actual Chrome download confirmed. Demo decisions are labelled course simulations.
+- Source CI 46970797870 passed at 66016f6. Selected local checks: 109 passed, one skipped; production build and typecheck passed. Prior responsive checks passed at 390px/320px. Final production browser console had no captured errors after 21:09 UTC. Automated browser upload still requires extension file-URL permission; normal authenticated API upload passed.
+- Full evidence and recording instructions: docs/presentation/LIVE_VERIFICATION.md and README.md. The user still records, provides personal answers, signs their own release/opt-out and reviews/submits the presentation. Preserve unrelated generated next-env.d.ts modifications.
+
 ## Backoffice redesign — Part 4 ready for review (2026-11-27)
 
 - The user authorized the next redesign part after the live navigation review. Implemented the actual BackofficeHome overview, committed as `af1718d` on `Milestone-9`, pushed and fast-forwarded in the running Codespace. Stop for user review before starting the next part. No PR.
