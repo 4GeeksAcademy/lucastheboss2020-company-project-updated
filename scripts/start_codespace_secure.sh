@@ -56,8 +56,8 @@ touch /tmp/trackflow-security-worker.log
 sudo chgrp trackflow-ops /tmp/trackflow-security-{api,web,worker}.log
 chmod 640 /tmp/trackflow-security-{api,web,worker}.log
 for attempt in $(seq 1 60); do
-  if curl --max-time 2 -fsS http://127.0.0.1:8000/health >/dev/null 2>&1; then
-    curl --max-time 45 -fsS http://127.0.0.1:3000/login >/dev/null
+  if curl --max-time 2 -fsS http://127.0.0.1:8000/health >/dev/null 2>&1 && \
+     curl --max-time 5 -fsS http://127.0.0.1:3000/login >/dev/null 2>&1; then
     if .venv/bin/python scripts/run_codespace_worker.py --check; then
       echo 'TrackFlow web, API, storage and RFP worker are ready with container protections applied.'
       exit 0
