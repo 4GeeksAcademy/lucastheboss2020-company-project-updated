@@ -147,7 +147,7 @@ class DepartmentGenerator:
 
 class WarehouseGenerator(DepartmentGenerator):
     department_id = "warehouse"
-    remit = "Cover storage, onboarding and capacity questions; storage is charged per cubic meter, not per SKU."
+    remit = "Cover storage, onboarding and capacity questions; storage is charged per cubic meter, not per SKU. Acknowledge requested ERP/API integration as a requirement for technical assessment, not a verified existing integration or excluded service. State requested inventory and location as customer requirements, without claiming reserved capacity."
 
 
 class LastMileGenerator(DepartmentGenerator):
@@ -157,7 +157,7 @@ class LastMileGenerator(DepartmentGenerator):
 
 class ReverseGenerator(DepartmentGenerator):
     department_id = "reverse"
-    remit = "Cover returns inspection, client-defined handling, costs and turnaround. Do not invent a returns-processing price."
+    remit = "Cover requested inspection, reconditioning and restocking under client-defined handling rules; describe the proposed process while keeping feasibility and detailed instructions open. Do not ask whether the customer wants services already requested. Do not invent a processing price. Set returns_turnaround_hours to 48 as the company minimum floor and state it is not a guaranteed actual turnaround; any actual target needs confirmation."
 
 
 GENERATORS = {g.department_id: g() for g in [WarehouseGenerator, LastMileGenerator, ReverseGenerator]}
@@ -186,12 +186,17 @@ async def evaluate_relevance(model, context, draft):
         "Evaluate relevance. Compare this section against EACH assigned key_aspect. "
         "List specific missing requirements or unsupported claims. Explicitly flag invented volumes, capacity, dates or services. "
         "Company policy statements grounded in policy_sources are supported. Distinguish those from unconfirmed customer-specific commitments. "
+        "company_rules are authoritative too, including the 48-hour returns minimum. "
+        "This is a provisional proposal: acknowledge the requested service and explain its proposed process, subject to feasibility. "
+        "Do not demand guaranteed or reserved capacity, a confirmed launch date, or invented prices when the sources do not establish them. "
+        "A requested integration may remain subject to technical assessment. Flag it if excluded or ignored, not merely unconfirmed. "
         "An honest open question may address missing customer data, but cannot replace a supported requested service.",
         {
             "department_id": context["department_id"],
             "metadata": context["metadata"],
             "key_aspects": context["key_aspects"],
             "policy_sources": context["policy_sources"],
+            "company_rules": RULES,
             "draft": draft,
         },
         RelevanceResult,
@@ -308,5 +313,5 @@ async def evaluate(model, context, draft, version):
         compliance=compliant,
         overall_pass=read["pass"] and relevant["pass"] and compliant["pass"],
         feedback_for_generator="\n".join(dict.fromkeys(feedback))
-        or "All automated checks passed; human approval remains Part 3.",
+        or "All automated checks passed; department approval is still required.",
     ).model_dump()

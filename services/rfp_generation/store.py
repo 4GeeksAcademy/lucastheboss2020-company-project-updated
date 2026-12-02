@@ -215,7 +215,7 @@ class ProposalStore:
             run.state, run.token, run.lease_until, run.updated_at = "complete", None, None, now()
             t.status = "needs_human_review" if review else "under_evaluation"
             t.processing_state = "complete"
-            t.stage = "Drafts retained for human review" if review else "Automated checks complete; ready for Part 3"
+            t.stage = "Drafts retained for human review" if review else "Automated checks complete; ready for department review"
             t.updated_at = now()
             db.add(run)
             db.add(t)

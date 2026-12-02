@@ -1,5 +1,6 @@
 """Each department has its own durable LangGraph thread and real human interrupt."""
 import asyncio
+import logging
 from contextlib import contextmanager
 from pathlib import Path
 import tempfile
@@ -198,6 +199,7 @@ def process_approval(store, ticket_id, department, model=None):
         if store.branch(ticket_id, department).response:
             return process_approval(store, ticket_id, department, model)
         return {"status": "complete" if store.branch(ticket_id, department).approval_status == "approved" else "paused"}
-    except Exception:
+    except Exception as exc:
+        logging.getLogger(__name__).warning("Approval workflow stopped: exception_type=%s sqlstate=%s", type(exc).__name__, getattr(exc, "sqlstate", None))
         store.release(ticket_id, department, token, "Approval processing interrupted. Saved decisions and drafts are retained; retry processing.")
         raise RuntimeError("Approval processing interrupted; saved state retained.") from None

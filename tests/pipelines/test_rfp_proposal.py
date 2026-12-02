@@ -398,8 +398,9 @@ def test_ungrounded_source_correction_is_bounded_and_never_accepted():
 
 
 def test_relevance_receives_the_same_pinned_policy_sources():
-    from data.pipelines.rfp_intake.proposal_agents import evaluate_relevance
+    from data.pipelines.rfp_intake.proposal_agents import evaluate_relevance, RULES
     model = ProposalFixture()
     result = asyncio.run(evaluate_relevance(model, context(), draft()))
     assert result["pass"]
     assert model.calls[0][1]["policy_sources"] == policies()
+    assert model.calls[0][1]["company_rules"] == RULES
