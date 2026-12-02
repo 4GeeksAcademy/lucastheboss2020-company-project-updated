@@ -24,6 +24,8 @@ from data.pipelines.pipeline import (
 
 from services.celery_app import app as celery_app
 from services.tasks import TASK_NAME
+from uuid import uuid4
+from services.security.task_access import register_task
 
 from .models import (
     AsyncTriggerResponse,
@@ -157,10 +159,14 @@ def trigger_pipeline_run(
 
     logger.info("Dispatching async pipeline run for week %s", week_start)
 
+    task_id = str(uuid4())
+    # Persist the authenticated owner before dispatch, never from caller input.
+    register_task(task_id, _user)
     task = celery_app.send_task(
         TASK_NAME,
         args=[week_start],
         queue="reporting",
+        task_id=task_id,
     )
 
     return AsyncTriggerResponse(

@@ -11,3 +11,12 @@
 **/build
 **/*.log
 .venv/
+**/*.egg-info
+backend/data/
+services/agent_harness/runtime/
+data/uploads/
+data/raw/rfp/
+services/agent_memory/runtime/
+**/*.sqlite
+**/*.sqlite3
+**/*.db

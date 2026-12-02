@@ -1,0 +1,79 @@
+{
+  "captured_at_utc": "2026-12-01T19:43:06.817182+00:00",
+  "target": "Codespace localhost application after restart",
+  "body_collection": false,
+  "checks": [
+    {
+      "port": 8000,
+      "path": "/health",
+      "method": "GET",
+      "expected": 200,
+      "actual": 200,
+      "passed": true
+    },
+    {
+      "port": 8000,
+      "path": "/suppliers",
+      "method": "GET",
+      "expected": 401,
+      "actual": 401,
+      "passed": true
+    },
+    {
+      "port": 8000,
+      "path": "/incidents/analyses",
+      "method": "GET",
+      "expected": 401,
+      "actual": 401,
+      "passed": true
+    },
+    {
+      "port": 8000,
+      "path": "/telemetry/report",
+      "method": "GET",
+      "expected": 401,
+      "actual": 401,
+      "passed": true
+    },
+    {
+      "port": 3000,
+      "path": "/api/incidents/results",
+      "method": "GET",
+      "expected": 401,
+      "actual": 401,
+      "passed": true
+    },
+    {
+      "port": 3000,
+      "path": "/api/incidents/results/export",
+      "method": "GET",
+      "expected": 401,
+      "actual": 401,
+      "passed": true
+    },
+    {
+      "port": 3000,
+      "path": "/api/incidents/results/unknown/export",
+      "method": "GET",
+      "expected": 401,
+      "actual": 401,
+      "passed": true
+    },
+    {
+      "port": 3000,
+      "path": "/api/incidents/analyze",
+      "method": "POST",
+      "expected": 401,
+      "actual": 401,
+      "passed": true
+    },
+    {
+      "port": 3000,
+      "path": "/login",
+      "method": "GET",
+      "expected": 200,
+      "actual": 200,
+      "passed": true
+    }
+  ]
+}

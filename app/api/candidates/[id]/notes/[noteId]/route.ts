@@ -5,7 +5,7 @@ import { internalServerError } from "../../../../_request";
 import { candidateMutationError } from "../../../validation";
 
 interface RouteContext {
-  params: { id: string; noteId: string };
+  params: Promise<{ id: string; noteId: string }>;
 }
 
 export async function DELETE(request: NextRequest, { params }: RouteContext) {
@@ -14,7 +14,7 @@ export async function DELETE(request: NextRequest, { params }: RouteContext) {
 
   let result;
   try {
-    result = deleteNote(params.id, params.noteId);
+    result = deleteNote((await params).id, (await params).noteId);
   } catch {
     return internalServerError("The note could not be deleted. Please retry.");
   }

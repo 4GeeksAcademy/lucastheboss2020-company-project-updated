@@ -1,3 +1,4 @@
+import { requireAuthentication } from "../../_auth";
 /**
  * POST /api/incidents/analyze
  *
@@ -87,7 +88,9 @@ function handleSubprocessFailure(error: unknown): NextResponse<AnalyzeResponse> 
   );
 }
 
-export async function POST(request: NextRequest): Promise<NextResponse<AnalyzeResponse>> {
+export async function POST(request: NextRequest): Promise<Response> {
+  const authError = await requireAuthentication(request);
+  if (authError) return authError;
   let formData: FormData;
   try {
     formData = await request.formData();

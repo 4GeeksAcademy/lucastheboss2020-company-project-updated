@@ -1,9 +1,9 @@
 import CandidateDetailClient from "./CandidateDetailClient";
 
 interface CandidateDetailPageProps {
-  params: { id: string };
+  params: Promise<{ id: string }>;
 }
 
-export default function CandidateDetailPage({ params }: CandidateDetailPageProps) {
-  return <CandidateDetailClient id={params.id} />;
+export default async function CandidateDetailPage({ params }: CandidateDetailPageProps) {
+  return <CandidateDetailClient id={(await params).id} />;
 }

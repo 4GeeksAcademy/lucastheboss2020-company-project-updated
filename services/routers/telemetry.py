@@ -35,7 +35,8 @@ from __future__ import annotations
 import time
 from datetime import datetime, timezone
 
-from fastapi import APIRouter, Query, Request
+from fastapi import APIRouter, Depends, Query, Request
+from backend.auth import get_current_user
 from fastapi.responses import JSONResponse
 from pydantic import ValidationError
 
@@ -71,7 +72,7 @@ _CACHE_EXPIRY: float = 0.0
 _CACHE_TTL: float = 60.0  # seconds
 
 
-@router.get("/telemetry/report")
+@router.get("/telemetry/report", dependencies=[Depends(get_current_user)])
 async def get_telemetry_report(
     start_date: str | None = Query(None, description="ISO-format start date (default: 7 days ago)"),
     end_date: str | None = Query(None, description="ISO-format end date (default: now)"),

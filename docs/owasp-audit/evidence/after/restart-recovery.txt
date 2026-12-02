@@ -1,0 +1,22 @@
+permitrootlogin no
+passwordauthentication no
+kbdinteractiveauthentication no
+# Warning: iptables-legacy tables present, use iptables-legacy to see them
+-N TRACKFLOW_IN
+-A TRACKFLOW_IN -i lo -j ACCEPT
+-A TRACKFLOW_IN -m conntrack --ctstate RELATED,ESTABLISHED -j ACCEPT
+-A TRACKFLOW_IN -p tcp -m multiport --dports 2222,3000,8000 -j ACCEPT
+-A TRACKFLOW_IN -p icmp -j ACCEPT
+-A TRACKFLOW_IN -j DROP
+-N TRACKFLOW_IN
+-A TRACKFLOW_IN -i lo -j ACCEPT
+-A TRACKFLOW_IN -m conntrack --ctstate RELATED,ESTABLISHED -j ACCEPT
+-A TRACKFLOW_IN -p tcp -m multiport --dports 2222,3000,8000 -j ACCEPT
+-A TRACKFLOW_IN -p ipv6-icmp -j ACCEPT
+-A TRACKFLOW_IN -j DROP
+Container controls applied. Reapply after rebuild. See SERVER_HARDENING.md for rollback and host boundary.
+ Container lucastheboss2020-company-project-updated-redis-1 Starting
+ Container lucastheboss2020-company-project-updated-qdrant-1 Starting
+ Container lucastheboss2020-company-project-updated-redis-1 Started
+ Container lucastheboss2020-company-project-updated-qdrant-1 Started
+TrackFlow is ready with container protections applied.

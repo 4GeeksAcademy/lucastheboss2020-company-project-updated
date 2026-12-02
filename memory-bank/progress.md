@@ -163,3 +163,11 @@ Security delivery recovery: Chrome connection recovered and the actual forwarded
 
 - Actual Codespace backend health HTTP 200 and normal login verified. Configured provider returned cited Spain/US policy answers before and after four blocked attack/human-review requests. Verified safe correlated traces, existing RFP list and saved intake detail. No business records or financial/shipment actions modified.
 - docs/security-practices/live-verification.json records exact live evidence; checklist's signed-in smoke is passed. Prior 529 CI tests/build and 22 Codespace security tests remain the implementation regression evidence. No new PR/merge/submission; Milestone-9 only. Production prerequisites remain documented separately.
+
+## Final project 2 - OWASP implementation (2026-12-01)
+
+- Milestone-9 only, no PR/merge/submission. See docs/owasp-audit/README.md, FINDINGS, 30-row OWASP_REPORT, SERVER_HARDENING and CHECKLIST.
+- Fixed anonymous supplier/incident-analysis/telemetry access, public automatic staff admission, and task owner/error handling. Public enrollment is pending; trusted local operator approval required. Existing active accounts preserved.
+- Patched Next 15.5.29 in all three locks, PostCSS/transitive dependencies, migrated HS256 backend auth/reset from python-jose to PyJWT; uv lock/export updated. No known installed Python or JS advisories in tested targets.
+- CI run 46730229166 passed the expanded 650 Python tests, 10 Jest tests, source audit, typecheck, production build and dependency scans. Actual Codespace uses Next 15.5.29 and non-root API.
+- Applied container SSH/root denial, separate trackflow-ops routine identity, code/log/config permissions and IPv4/IPv6 firewall; nine isolated-peer network probes passed. Actual Codespace passed 32 focused tests. Staff supplier/telemetry/RFP screens and cited policy answer/refusal verified. Managed host and production image are separately bounded, not certified.

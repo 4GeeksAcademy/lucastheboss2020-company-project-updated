@@ -1,0 +1,35 @@
+{
+  "date": "2026-12-01",
+  "source_commit": "1a08023",
+  "controlled_fixtures": {
+    "supplier_delete": "DELETE /suppliers/1 returned 204 without credentials; mocked delete_one only, no business records modified",
+    "incident_backend_list": "GET /incidents/analyses returned 200 without credentials; empty fixture",
+    "task_poll": "Foreign account reached AsyncResult before ownership check; test_foreign_task_is_denied_before_result_lookup failed",
+    "registration": "Public registration returned is_active=True; test_public_registration_cannot_enter_backoffice failed"
+  },
+  "actual_codespace": {
+    "git_head": "1a08023",
+    "incident_frontend_list_anonymous": 200,
+    "incident_frontend_latest_export_anonymous": 404,
+    "ssh_permitrootlogin": "yes",
+    "ssh_passwordauthentication": "yes",
+    "input_ipv4_policy": "ACCEPT",
+    "input_ipv6_policy": "ACCEPT",
+    "identity": "codespace uid=1000 gid=1000; docker and sudo operational privilege",
+    "configuration_modes": {
+      "backend/.env": "666",
+      ".env.local": "666",
+      "mcps/.env.local": "600"
+    },
+    "notes": "No secrets or customer response bodies collected. Root authentication was not established before remediation; root-login permissive effective setting is the finding.",
+    "supplier_list_anonymous": 200,
+    "incident_backend_list_anonymous": 200,
+    "telemetry_report_anonymous": 200,
+    "source_modes": {
+      "backend/main.py": "666",
+      "backend": "777",
+      "services": "777"
+    },
+    "api_log_mode": "646"
+  }
+}

@@ -36,3 +36,9 @@
 
 - Milestones 1-3 established the TrackFlow domain model, candidate API, CRUD screens, and initial website/backoffice routes.
 - Milestone 4 completes the public form submission workflow, replaces the unrelated talent tracker with the logistics lead pipeline, and formalizes agent memory/workflow documentation.
+
+## OWASP security boundaries (2026-12-01)
+
+- Public registration creates inactive staff requests; do not restore immediate public admission/auto-login. Trusted operator approval is documented in docs/owasp-audit.
+- Supplier and incident-analysis routers and telemetry report must require active staff; task polling must check persisted owner before reading result/DLQ.
+- Keep all three Next locks patched together. Next 15 route params/searchParams are asynchronous. Codespace hardening targets its container only; reapply after rebuild and never claim underlying-host certification.

@@ -1,8 +1,9 @@
 from datetime import datetime, timedelta, timezone
 from fastapi import Depends, HTTPException, status
 from fastapi.security import OAuth2PasswordBearer
-from jose import JWTError, jwt
-from jose.exceptions import ExpiredSignatureError
+import jwt
+from jwt.exceptions import PyJWTError as JWTError
+from jwt.exceptions import ExpiredSignatureError
 from .config import get_settings
 from .services import get_user_by_id
 from .telemetry.auth_events import emit_session_expired

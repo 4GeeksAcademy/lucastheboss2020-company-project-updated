@@ -1,3 +1,4 @@
+import { requireAuthentication } from "../../_auth";
 /**
  * GET /api/incidents/results
  * 
@@ -8,9 +9,10 @@
 
 import { NextRequest, NextResponse } from 'next/server';
 import { getAnalysis, listAnalyses } from '../data';
-import type { ResultsResponse } from '../../../../src/incidents/types';
 
-export async function GET(request: NextRequest): Promise<NextResponse<ResultsResponse | { error: string }>> {
+export async function GET(request: NextRequest): Promise<Response> {
+  const authError = await requireAuthentication(request);
+  if (authError) return authError;
   try {
     // Check if specific analysis ID is requested
     const id = request.nextUrl.searchParams.get('id');

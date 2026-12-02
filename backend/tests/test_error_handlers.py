@@ -35,7 +35,9 @@ def test_unexpected_backend_exception_returns_generic_json(monkeypatch):
     assert "Traceback" not in response.text
 
 
-def test_supplier_validation_error_does_not_echo_invalid_input():
+def test_supplier_validation_error_does_not_echo_invalid_input(monkeypatch):
+    from backend.auth import get_current_user
+    monkeypatch.setitem(suppliers_app.dependency_overrides, get_current_user, lambda: {"id": "approved-staff"})
     response = TestClient(suppliers_app).post(
         "/suppliers",
         json={

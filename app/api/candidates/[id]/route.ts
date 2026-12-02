@@ -6,7 +6,7 @@ import { internalServerError, readJsonObject } from "../../_request";
 import { candidateMutationError, isCandidateProgressPatch, isCandidateWriteInput } from "../validation";
 
 interface RouteContext {
-  params: { id: string };
+  params: Promise<{ id: string }>;
 }
 
 export async function GET(request: NextRequest, { params }: RouteContext) {
@@ -15,7 +15,7 @@ export async function GET(request: NextRequest, { params }: RouteContext) {
 
   let candidate;
   try {
-    candidate = getCandidate(params.id);
+    candidate = getCandidate((await params).id);
   } catch {
     return internalServerError("Candidate details could not be loaded. Please retry.");
   }
@@ -39,7 +39,7 @@ export async function PATCH(request: NextRequest, { params }: RouteContext) {
 
   let result;
   try {
-    result = patchCandidate(params.id, parsed.value);
+    result = patchCandidate((await params).id, parsed.value);
   } catch {
     return internalServerError("Candidate progress could not be updated. Please retry.");
   }
@@ -63,7 +63,7 @@ export async function PUT(request: NextRequest, { params }: RouteContext) {
 
   let result;
   try {
-    result = replaceCandidate(params.id, parsed.value as CandidateWriteInput);
+    result = replaceCandidate((await params).id, parsed.value as CandidateWriteInput);
   } catch {
     return internalServerError("Candidate could not be updated. Please retry.");
   }

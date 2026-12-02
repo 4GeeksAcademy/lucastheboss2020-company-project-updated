@@ -8,7 +8,8 @@ export const metadata: Metadata = {
   description: "Warehouse management, last-mile delivery, and reverse logistics for e-commerce in the United States and Spain.",
 };
 
-export default function WebsiteRoute({ searchParams }: { searchParams: { preview?: string } }) {
-  if (searchParams.preview === "backoffice-navigation") return <BackofficeNavigationPreview />;
-  return searchParams.preview === "foundations" ? <DesignFoundations /> : <WebsiteHome />;
+export default async function WebsiteRoute({ searchParams }: { searchParams: Promise<{ preview?: string }> }) {
+  const query = await searchParams;
+  if (query.preview === "backoffice-navigation") return <BackofficeNavigationPreview />;
+  return query.preview === "foundations" ? <DesignFoundations /> : <WebsiteHome />;
 }

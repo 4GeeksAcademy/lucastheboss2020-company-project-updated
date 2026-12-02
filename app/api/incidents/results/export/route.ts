@@ -1,3 +1,4 @@
+import { requireAuthentication } from "../../../_auth";
 /**
  * GET /api/incidents/results/export
  *
@@ -5,10 +6,12 @@
  * Supports both TRF format and legacy format.
  */
 
-import { NextResponse } from 'next/server';
+import { NextRequest, NextResponse } from 'next/server';
 import { listAnalyses } from '../../data';
 
-export async function GET(): Promise<NextResponse> {
+export async function GET(request: NextRequest): Promise<Response> {
+  const authError = await requireAuthentication(request);
+  if (authError) return authError;
   try {
     const analyses = listAnalyses(1);
 
