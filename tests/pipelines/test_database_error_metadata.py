@@ -2,9 +2,13 @@ from services.database import database_error_metadata, connection_arguments
 
 
 def test_business_pooler_disables_psycopg3_preparation_without_changing_other_drivers():
+    from sqlalchemy.engine import make_url
     assert connection_arguments("postgresql+psycopg://staff@localhost/business") == {"prepare_threshold": None}
     assert connection_arguments("postgresql+psycopg2://staff@localhost/business") == {}
     assert connection_arguments("sqlite://") == {}
+    default = "postgresql://staff@localhost/business"
+    expected = {"prepare_threshold": None} if make_url(default).get_dialect().driver == "psycopg" else {}
+    assert connection_arguments(default) == expected
 
 
 def test_database_diagnostics_never_include_raw_error_or_query():

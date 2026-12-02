@@ -18,7 +18,7 @@ def connection_arguments(database_url):
     # Psycopg 3 defaults to preparing after five executions. Transaction poolers
     # can switch server sessions, so repeated durable writes must opt out.
     # This changes no credentials, TLS settings, transaction boundaries or data.
-    if make_url(database_url).drivername == "postgresql+psycopg":
+    if make_url(database_url).get_dialect().driver == "psycopg":
         return {"prepare_threshold": None}
     return {}
 
