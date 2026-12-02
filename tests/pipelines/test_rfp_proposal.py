@@ -372,3 +372,26 @@ def test_provider_json_wrappers_preserve_strict_validation(fenced, caplog):
         asyncio.run(ask(CompatibleProvider(unsafe), "draft", {}, ProposalDraft))
     assert "extra_forbidden" in caplog.text
     assert "sensitive-value-must-not-be-logged" not in caplog.text
+
+
+def test_ungrounded_source_correction_is_bounded_and_never_accepted():
+    class CorrectingProvider:
+        def __init__(self, recover):
+            self.calls = []
+            self.recover = recover
+        def generate(self, role, payload, schema):
+            self.calls.append(copy.deepcopy(payload))
+            value = draft()
+            if not self.recover or len(self.calls) == 1:
+                value["source_ids"] = ["invented-policy"]
+            return value
+
+    model = CorrectingProvider(True)
+    result = asyncio.run(GENERATORS["warehouse"].generate(model, context()))
+    assert result["source_ids"] == draft()["source_ids"]
+    assert len(model.calls) == 2
+    assert "exact supplied policy source keys" in model.calls[1]["feedback_for_generator"]
+    invalid = CorrectingProvider(False)
+    with pytest.raises(ValueError, match="unknown policy source"):
+        asyncio.run(GENERATORS["warehouse"].generate(invalid, context()))
+    assert len(invalid.calls) == 2

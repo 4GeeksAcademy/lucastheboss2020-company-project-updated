@@ -6,7 +6,7 @@ import logging
 import re
 from pathlib import Path
 from .schemas import LABELS
-from services.security.model_boundary import validate_external
+from services.security.model_boundary import validate_external, UnsafeModelContent
 from services.security import audit
 from .graph import numbers
 from .ingestion import readability
@@ -91,13 +91,37 @@ class DepartmentGenerator:
     remit = ""
 
     async def generate(self, model, context, previous=None, feedback=""):
+        # One bounded correction for malformed/ungrounded output. Invalid output
+        # never becomes a saved draft or bypasses the independent evaluators.
+        for attempt in range(2):
+            try:
+                return await self._generate_once(model, context, previous, feedback)
+            except UnsafeModelContent:
+                raise
+            except ValueError as exc:
+                from pydantic import ValidationError
+                reasons = {
+                    "Generator returned the wrong department": "Match the requested department_id.",
+                    "Generator cited an unknown policy source": "Use only the exact supplied policy source keys in source_ids.",
+                    "Capacity or volume is not grounded in the quoted quantity, unit and time basis": "Keep unconfirmed capacity/volume commitments null. A non-null quantity needs an exact supplied evidence quote containing its value, unit and period.",
+                    "Customer total cost is not grounded in the supplied quotation": "Keep customer_total_cost null unless an exact supplied quotation supports amount, currency and billing period.",
+                }
+                reason = reasons.get(str(exc)) if not isinstance(exc, ValidationError) else "Return valid JSON that matches every required field and forbids extra fields."
+                if reason is None or attempt:
+                    raise
+                logging.getLogger(__name__).warning("Proposal generator requires correction: department=%s category=%s", self.department_id, "schema" if isinstance(exc, ValidationError) else list(reasons).index(str(exc)))
+                feedback = feedback + "\nRequired output correction: " + reason
+
+    async def _generate_once(self, model, context, previous=None, feedback=""):
         payload = dict(context, company_rules=RULES, previous_draft=previous, feedback_for_generator=feedback)
         result = await ask(
             model,
             f"Generate the {LABELS[self.department_id]} section. {self.remit} "
             "Use short sentences and at least 100 words. Include a customer-facing pricing basis, service limits, "
             "a volume tier table, and open questions. Match the structured terms to the actual prose. "
-            "Reference only supplied policy source_ids. Never claim pending discounts are approved.",
+            "Reference only these exact policy source_ids: " + ", ".join(context["policy_sources"]) + ". "
+            "Never claim pending discounts are approved. Keep capacity and customer_total_cost null when unconfirmed. "
+            "Evidence for a structured quantity must be an exact supplied quotation containing its magnitude, unit and time basis.",
             payload,
             ProposalDraft,
         )
