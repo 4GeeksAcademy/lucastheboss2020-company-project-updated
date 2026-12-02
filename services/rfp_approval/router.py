@@ -7,7 +7,8 @@ from sqlmodel import Session, select
 from backend.auth import get_current_user
 from services.security.rate_limit import require_model_budget
 from services.security import audit
-from backend.services import get_user_by_id
+from backend.services import get_user_by_id, get_profile
+from backend.storage import users_table
 from services.database import engine
 from services.rfp_intake.router import owner
 from services.rfp_intake.models import Ticket
@@ -63,7 +64,27 @@ def dispatch(store, ticket_id):
 def inbox(user: dict = Depends(get_current_user), store: ApprovalStore = Depends(get_store)):
     with Session(store.engine) as db:
         rows = db.exec(select(Ticket).join(Reviewer, Reviewer.ticket_id == Ticket.ticket_id).where(Reviewer.user_id == owner(user))).all()
-        return [{"ticket_id": t.ticket_id, "status": t.status} for t in {t.ticket_id: t for t in rows}.values()]
+        from services.rfp_intake.models import RFPMetadata
+        return [{"ticket_id": t.ticket_id, "status": t.status,
+                 "original_filename": t.original_filename,
+                 "client_name": metadata.client_name if (metadata := db.get(RFPMetadata, t.ticket_id)) else None}
+                for t in {t.ticket_id: t for t in rows}.values()]
+
+
+@router.get("/tickets/{ticket_id}/approvals/reviewer-options")
+def reviewer_options(ticket_id: UUID, user: dict = Depends(get_current_user), store: ApprovalStore = Depends(get_store)):
+    # Restrict staff-directory disclosure to this request's creator. Do not return
+    # email addresses, credentials, roles or inactive enrollment requests.
+    with Session(store.engine) as db:
+        call(store.access, db, str(ticket_id), owner(user), True)
+    people = []
+    for record in users_table.all():
+        if record.get("is_active"):
+            profile = get_profile(record["id"]) or {}
+            name = (profile.get("name") or "").strip()
+            if name:
+                people.append({"user_id": record["id"], "name": name})
+    return sorted(people, key=lambda person: (person["name"].casefold(), person["user_id"]))
 
 
 @router.get("/tickets/{ticket_id}/approvals")

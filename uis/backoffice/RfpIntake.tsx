@@ -1,12 +1,14 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
-import Link from "next/link";
+import styles from "./RfpWorkspace.module.css";
 import { trackFlowAuthHeaders } from "../../src/utils/auth-headers";
 import { fetchJson, userSafeErrorMessage } from "../../src/utils/api-errors";
 import type { RfpTicket } from "../../src/types/rfp-intake";
 import ProposalReview from "./ProposalReview";
 import ApprovalReview, { ApprovalInbox } from "./ApprovalReview";
+type View = "request" | "analysis" | "drafts" | "review" | "final";
+const views: {id: View; label: string}[] = [{id:"request",label:"Request"},{id:"analysis",label:"Analysis"},{id:"drafts",label:"Drafts"},{id:"review",label:"Human review"},{id:"final",label:"Final proposal"}];
 const API = "/api/backend/rfp/tickets";
 const field = (value: string | null | undefined) =>
   value || "Not stated — needs clarification";
@@ -21,9 +23,45 @@ export default function RfpIntake() {
     [uploading, setUploading] = useState(false),
     [retrying, setRetrying] = useState(false),
     [error, setError] = useState("");
+  const [view, setView] = useState<View>("analysis");
+  const [showUpload, setShowUpload] = useState(false);
+  const loadSequence = useRef(0);
+  const selectRequest = (id: string, stage: View = "analysis", reviewer = false) => {
+    ++loadSequence.current;
+    setSelectedId(reviewer ? "" : id);
+    setApprovalTicketId(reviewer ? id : "");
+    setSelected(null);
+    setView(stage);
+    const url = new URL(window.location.href);
+    url.searchParams.delete("ticket"); url.searchParams.delete("review");
+    url.searchParams.set(reviewer ? "review" : "ticket", id);
+    url.searchParams.set("stage", stage);
+    window.history.pushState(null, "", url);
+  };
+  function changeView(stage: View) {
+    setView(stage);
+    const url = new URL(window.location.href);
+    url.searchParams.set("stage", stage);
+    window.history.replaceState(null, "", url);
+  }
+  useEffect(() => {
+    const restore = () => {
+      ++loadSequence.current;
+      const query = new URL(window.location.href).searchParams;
+      setSelectedId(query.get("ticket") || "");
+      setApprovalTicketId(query.get("review") || "");
+      const stage = query.get("stage");
+      setView(views.some(v => v.id === stage) ? stage as View : "analysis");
+      setSelected(null);
+    };
+    restore();
+    window.addEventListener("popstate", restore);
+    return () => window.removeEventListener("popstate", restore);
+  }, []);
   const input = useRef<HTMLInputElement>(null);
   const load = useCallback(
     async (signal?: AbortSignal) => {
+      const sequence = ++loadSequence.current;
       const headers = trackFlowAuthHeaders();
       const [list, detail] = await Promise.all([
         fetchJson<{ items: RfpTicket[] }>(
@@ -38,7 +76,7 @@ export default function RfpIntake() {
             })
           : Promise.resolve(null),
       ]);
-      if (!signal?.aborted) {
+      if (!signal?.aborted && sequence === loadSequence.current) {
         setTickets(list.items);
         setSelected(detail);
         setLoading(false);
@@ -85,8 +123,8 @@ export default function RfpIntake() {
         headers: trackFlowAuthHeaders(),
         body,
       });
-      setSelectedId(result.ticket_id);
-      setApprovalTicketId("");
+      selectRequest(result.ticket_id);
+      setShowUpload(false);
       setSelected(result);
       setOffset(0);
       setFile(null);
@@ -119,18 +157,17 @@ export default function RfpIntake() {
     }
   }
   return (
-    <section>
-      <header className="page-header">
+    <section className={styles.workspace}>
+      <header className={styles.heading}>
         <span className="badge green">TrackFlow commercial team</span>
-        <h1>RFP intake</h1>
+        <h1>RFP proposals</h1>
         <p>
           Upload a customer’s logistics request. TrackFlow will identify the
-          services, involve the right departments, and prepare a summary for
-          Sales.
+          services, prepare department drafts, and bring the proposal through human review.
         </p>
-        <Link href="/uis/backoffice">Back to backoffice</Link>
+        <button type="button" onClick={() => setShowUpload(!showUpload)} aria-expanded={showUpload} aria-controls="new-rfp-request">{showUpload ? "Close upload" : "+ New request"}</button>
       </header>
-      <section className="panel" aria-label="Upload a logistics request">
+      {showUpload && <section id="new-rfp-request" className="panel" aria-label="Upload a logistics request">
         <h2>New request</h2>
         <form onSubmit={upload}>
           <label className="field" htmlFor="rfp-pdf">
@@ -153,7 +190,7 @@ export default function RfpIntake() {
             {uploading ? "Saving upload…" : "Upload and analyze"}
           </button>
         </form>
-      </section>
+      </section>}
       {error && (
         <div className="message error" role="alert">
           {error}
@@ -170,12 +207,11 @@ export default function RfpIntake() {
           </button>
         </div>
       )}
-      <ApprovalInbox onSelect={setApprovalTicketId} />
       <section className="panel" aria-label="RFP ticket list">
         <h2>Your requests</h2>
         {loading && <p role="status">Loading requests…</p>}
         {!loading && !tickets.length && (
-          <p>No requests yet. Upload a PDF to get started.</p>
+          <p>No requests yet. Choose New request to upload a customer PDF.</p>
         )}
         <div style={{ overflowX: "auto" }}>
           <table
@@ -201,11 +237,7 @@ export default function RfpIntake() {
                       type="button"
                       className="secondary"
                       aria-pressed={selectedId === t.ticket_id}
-                      onClick={() => {
-                        setSelectedId(t.ticket_id);
-                        setApprovalTicketId("");
-                        setSelected(t);
-                      }}
+                      onClick={() => selectRequest(t.ticket_id, t.status === "done" ? "final" : "analysis")}
                     >
                       {t.metadata?.client_name || t.original_filename}
                     </button>
@@ -242,14 +274,20 @@ export default function RfpIntake() {
           </button>
         </div>
       </section>
+      <details className={styles.inbox} open={Boolean(approvalTicketId)}>
+        <summary>Assigned approvals · review work from your team</summary>
+        <ApprovalInbox onSelect={(id) => selectRequest(id, "review", true)} />
+      </details>
+      {(selectedId || approvalTicketId) && <nav className={styles.stages} aria-label="Proposal workflow">
+        {views.map((stage, index) => <button key={stage.id} type="button" className={view === stage.id ? styles.current : "secondary"} aria-current={view === stage.id ? "step" : undefined} onClick={() => changeView(stage.id)}><span>{index + 1}</span>{stage.label}</button>)}
+      </nav>}
+      {selectedId && !selected && !error && <p role="status">Loading selected request…</p>}
       {selected && (
         <section className="panel" aria-label="RFP ticket details">
           <h2>
             {selected.metadata?.client_name || selected.original_filename}
           </h2>
-          <p>
-            <strong>Ticket:</strong> {selected.ticket_id}
-          </p>
+          <details><summary>Request reference</summary><p>{selected.ticket_id}</p></details>
           <p role="status">
             <strong>{selected.status.replace(/_/g, " ")}</strong> ·{" "}
             {selected.stage}
@@ -274,6 +312,8 @@ export default function RfpIntake() {
                 )}
             </div>
           )}
+          {(view === "request" || view === "analysis") && <>
+          {view === "request" && <p>Source document: <strong>{selected.original_filename}</strong>. Uploaded {new Date(selected.created_at).toLocaleString()}. Analysis and drafts retain source evidence from this PDF.</p>}
           {selected.classification_reason && (
             <p>
               <strong>Document assessment:</strong>{" "}
@@ -351,12 +391,11 @@ export default function RfpIntake() {
                 </>
               )}
               <p className="message">
-                Intake is complete. Proposal drafts can be prepared below.
-                Review the proposal drafts, then continue to department approvals.
+                {selected.status === "done" ? "The approved proposal is ready in Final proposal." : selected.proposal?.handoff?.ready_for_part3 ? "Drafting is complete. Continue to Human review for department sign-off." : selected.proposal ? "Follow Drafts for generation progress and quality checks." : "Analysis is complete. Continue to Drafts to prepare department proposals."}
               </p>
             </>
           )}
-          <ProposalReview key={selected.ticket_id} ticket={selected} onChange={setSelected} />
+
           {selected.sections.map((s) => (
             <article className="panel" key={s.department_id}>
               <h3>
@@ -392,14 +431,20 @@ export default function RfpIntake() {
               )}
             </article>
           ))}
+          </>}
+          {view === "drafts" && <ProposalReview key={selected.ticket_id} ticket={selected} onChange={setSelected} />}
+          {view === "drafts" && !selected.proposal && selected.status !== "intake_complete" && <p>Drafting becomes available after request analysis completes.</p>}
         </section>
       )}
-      {(approvalTicketId || selected?.proposal?.handoff?.ready_for_part3) && (
+      {(view === "review" || view === "final") && (approvalTicketId || selected?.proposal?.handoff?.ready_for_part3) && (
         <ApprovalReview
           key={approvalTicketId || selected?.ticket_id}
           ticketId={approvalTicketId || selected!.ticket_id}
+          view={view === "final" ? "final" : "review"}
         />
       )}
+      {(view === "review" || view === "final") && selected && !selected.proposal?.handoff?.ready_for_part3 && <p className="message">Department reviews become available after draft checks finish. A final proposal requires all current sections to be approved.</p>}
+      {approvalTicketId && view !== "review" && view !== "final" && <p className="message">You are viewing an assigned review. Open Human review or Final proposal. Intake and drafting are managed by the request creator.</p>}
     </section>
   );
 }

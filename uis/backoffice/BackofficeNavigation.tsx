@@ -65,7 +65,7 @@ export default function BackofficeNavigation({ pathname, user, onLogout, onNavig
   useEffect(() => {
     setMobileOpen(false); setAccountOpen(false);
     const activeParents = BACKOFFICE_GROUPS.flatMap(group => group.items).filter(item => item.children && matches(pathname, item.href)).map(item => item.href);
-    setExpanded(previous => Array.from(new Set([...previous, ...activeParents])));
+    setExpanded(activeParents);
   }, [pathname]);
 
   useEffect(() => {

@@ -1,0 +1,9 @@
+.document { padding: clamp(1rem, 3vw, 2.5rem); background: #fff; border: 1px solid var(--track-border); border-radius: 10px; color: var(--track-ink); overflow-wrap: anywhere; max-width: 900px; margin: 1rem auto; }
+.document h3 { color: var(--track-blue); border-bottom: 1px solid var(--track-border); padding-bottom: .6rem; margin: 1.5rem 0 .8rem; }
+.document h3:first-child { margin-top: 0; }
+.document h4 { margin: 1.3rem 0 .6rem; }
+.document p, .document li { font-size: .9rem; line-height: 1.8; white-space: pre-wrap; }
+.table { overflow-x: auto; max-width: 100%; }
+.document table { width: 100%; border-collapse: collapse; }
+.document td, .document th { border: 1px solid var(--track-border); padding: .6rem; text-align: left; font-size: .85rem; }
+@media print { .document { border: 0; padding: 0; } }

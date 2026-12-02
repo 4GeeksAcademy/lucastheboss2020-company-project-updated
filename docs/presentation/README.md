@@ -1,0 +1,42 @@
+# TrackFlow recording guide
+
+## One story, five minutes
+
+| Time | Screen and explanation |
+|---|---|
+| 0:00–0:30 | Camera: problem, Lucas, TrackFlow, what it helps achieve. |
+| 0:30–1:30 | Brief public-site context; Sales, warehouse and carrier teams need to understand requests and coordinate a proposal. |
+| 1:30–1:45 | RFP proposals → New request: show one clearly identified example PDF. |
+| 1:45–2:10 | Analysis: customer requirements, missing information and source evidence. |
+| 2:10–2:40 | Drafts: department output, readability/relevance/company-rule checks. |
+| 2:40–3:05 | Human review: authorized assignments and exact-version decisions. |
+| 3:05–3:30 | Final proposal: readable document and authenticated Markdown download. |
+| 3:30–4:15 | Engineering: background work, durable recovery and human control of commitments. Explain one real tradeoff. |
+| 4:15–5:00 | Camera: answer all three personal questions in the open 4Geeks module. Use its exact questions, truthful complete answers and two-second pauses before/after each. |
+
+Never claim unmeasured time savings, automatic lead-to-RFP integration, real employee sign-off on simulated examples, or live shipment/refund integrations. Clearly identify sample records. A previously completed real request is acceptable for showing a long workflow; explain any time jump.
+
+## Cold-start and recording preflight
+
+1. Open the existing Codespace on Milestone-9. Start `bash scripts/start_codespace_secure.sh` from its repository terminal. This reapplies container protections and starts storage, the RFP worker, API and website. It must report the worker ready, not just API health.
+2. If Docker reports a writable-layer failure, preserve named data volumes and diagnose first. Do not run volume deletion/prune/reset commands. Current disk pressure also needs monitoring: `df -h /workspaces`.
+3. Open the forwarded port-3000 website in Chrome. Log in off camera. Do not show credentials, environment files or private customer information.
+4. Open a saved request. Each stage has a stable URL containing the request and stage. Rehearse Analysis → Drafts → Human review → Final proposal. Ensure the provider has actually returned output and the current versions have genuine authorized approvals.
+5. Download the final document using the normal button. Check its customer, currency, scope and unresolved assumptions. Approval/quality safeguards must remain active.
+6. If including Knowledge Assistant, verify a grounded normal answer and source citations. A protection-service-unavailable error is not a successful safety demonstration.
+7. Use a production preview or clean recording browser to investigate extension-related hydration warnings. Do not hide genuine errors. Test clear microphone audio, camera lighting and readable zoom.
+8. Rehearse aloud twice and time the full recording. Keep empty analytics screens out of the main story unless they have useful, honestly labelled results.
+
+## Submission packaging
+
+Use the instructor's current [capstone instructions](https://github.com/4GeeksAcademy/ai-engineering-syllabus/blob/main/content/projects/ai-eng-capstone-project/README.md).
+
+- Landscape video, around five minutes, MP4 preferred, 1080p where possible; visible and audible presenter.
+- One permanent folder with `FirstnameLastname-TrackFlow.mp4`, a 1–2 sentence `FirstnameLastname-TrackFlow-description.txt` (or .md), and the signed media-release PDF/image or permitted private-use opt-out.
+- The presenter signs their own release. Public marketing permission is optional under the course instructions.
+- Verify instructor access to every file, copy the permanent folder link through Share, and submit in the designated LMS field. Do not put the video binary in GitHub or send it as an email submission.
+- Add the approved folder link to the monorepo README only after the user has prepared it. Do not invent a URL or submit on the user's behalf.
+
+## Verification boundaries
+
+Automated fixtures prove behavior; they are not evidence of live provider availability or real employee approval. Keep live verification and remaining blockers explicit in the delivery notes.

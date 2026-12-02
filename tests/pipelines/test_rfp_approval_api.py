@@ -154,7 +154,7 @@ def test_only_creator_assigns_and_starts_while_reviewers_decide_and_see_inbox(se
     for department, user_id in [("warehouse", "ana"), ("reverse", "sofia")]:
         assert client.post(path + "/reviewers", json={"department_id": department, "user_id": user_id}).status_code == 200
     login(app, "ana")
-    assert client.get("/rfp/approvals/inbox").json() == [{"ticket_id": identifier, "status": "under_evaluation"}]
+    assert client.get("/rfp/approvals/inbox").json() == [{"ticket_id": identifier, "status": "under_evaluation", "original_filename": "request.pdf", "client_name": "ModaViva"}]
     assert client.post(path).status_code == 404
     assert client.post(path + "/reviewers", json={"department_id": "reverse", "user_id": "ana"}).status_code == 404
     login(app, "alice")
@@ -299,3 +299,25 @@ def test_retry_allows_assigned_reviewers_without_allowing_unrelated_accounts(set
     assert response.status_code == 202
     assert response.json()["status"] == "waiting_for_approval"
     assert calls == [identifier]
+
+
+def test_reviewer_directory_is_creator_scoped_and_sanitized(setup, monkeypatch):
+    from types import SimpleNamespace
+    client, app, store, identifier, _, _ = setup
+    path = f"/rfp/tickets/{identifier}/approvals/reviewer-options"
+    monkeypatch.setattr(api, "users_table", SimpleNamespace(all=lambda: [
+        {"id": "ana", "is_active": True, "email": "private@example.test", "hashed_password": "secret"},
+        {"id": "inactive", "is_active": False},
+        {"id": "unnamed", "is_active": True},
+    ]))
+    monkeypatch.setattr(api, "get_profile", lambda identifier: {"name": "Ana Whitfield"} if identifier == "ana" else {})
+    assert client.get(path).status_code == 401
+    login(app, "bob")
+    assert client.get(path).status_code == 404
+    assign(store, identifier)
+    login(app, "ana")
+    assert client.get(path).status_code == 404
+    login(app, "alice")
+    result = client.get(path)
+    assert result.status_code == 200
+    assert result.json() == [{"user_id": "ana", "name": "Ana Whitfield"}]

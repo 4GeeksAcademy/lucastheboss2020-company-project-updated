@@ -227,9 +227,9 @@ export default function WeeklyReportingDashboard() {
     <section>
       <header className="page-header">
         <span className="badge green">TrackFlow performance reports</span>
-        <h1>Weekly Warehouse × Client KPIs</h1>
+        <h1>Weekly operations report</h1>
         <p>
-          Aggregate performance metrics computed by the ETL pipeline from telemetry events,
+          Warehouse and client performance summarized from recorded activity,
           grouped by warehouse and client per ISO week.
         </p>
         <div className="actions" style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}>
@@ -248,14 +248,14 @@ export default function WeeklyReportingDashboard() {
             }}
             disabled={loading}
           >
-            {loading ? "Loading…" : "Query"}
+            {loading ? "Loading…" : "View report"}
           </button>
           <button
             className="button secondary"
             onClick={triggerPipeline}
             disabled={triggering}
           >
-            {triggering ? "Running…" : "Run Pipeline Now"}
+            {triggering ? "Running…" : "Refresh report data"}
           </button>
         </div>
       </header>
@@ -390,7 +390,7 @@ export default function WeeklyReportingDashboard() {
       {data && !loading && data.entries.length === 0 && (
         <div className="panel" style={{ textAlign: "center", padding: "2rem" }}>
           <p style={{ color: "#888" }}>
-            No KPI data found for week {weekStart || "selected"}. Run the pipeline first.
+            No KPI data found for week {weekStart || "selected"}. Refresh report data first.
           </p>
         </div>
       )}

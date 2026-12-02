@@ -14,6 +14,7 @@ export default function CandidateDetailClient({ id }: { id: string }) {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
+  const [editing, setEditing] = useState(false);
   const [noteBody, setNoteBody] = useState("");
   const [retryVersion, setRetryVersion] = useState(0);
 
@@ -50,6 +51,7 @@ export default function CandidateDetailClient({ id }: { id: string }) {
     const updated = await updateCandidate(id, input);
     setCandidate(updated);
     setSuccess("Candidate data was saved.");
+    setEditing(false);
   }
 
   async function handleAddNote(event: FormEvent<HTMLFormElement>) {
@@ -167,8 +169,11 @@ export default function CandidateDetailClient({ id }: { id: string }) {
           </ul>
         </article>
 
-        <article>
-          <CandidateForm candidate={candidate} submitLabel="Save candidate" onSubmit={handleEdit} />
+        <article className="panel">
+          <h2>Lead information</h2>
+          <p>Review the company summary above. Open the editor when you need to update its details.</p>
+          <button type="button" className="secondary" aria-expanded={editing} aria-controls="lead-editor" onClick={() => setEditing(!editing)}>{editing ? "Close editor" : "Edit lead details"}</button>
+          {editing && <div id="lead-editor" style={{marginTop: "1rem"}}><CandidateForm candidate={candidate} submitLabel="Save candidate" onSubmit={handleEdit} /></div>}
         </article>
       </section>
 

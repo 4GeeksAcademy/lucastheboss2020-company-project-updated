@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import ProposalDocument from "./ProposalDocument";
 import type { RfpTicket, ProposalAttempt } from "../../src/types/rfp-intake";
 import { fetchJson, userSafeErrorMessage } from "../../src/utils/api-errors";
 import { trackFlowAuthHeaders } from "../../src/utils/auth-headers";
@@ -187,15 +188,7 @@ export default function ProposalReview({
                 )}
                 {latest && (
                   <>
-                    <div
-                      style={{
-                        whiteSpace: "pre-wrap",
-                        overflowWrap: "anywhere",
-                      }}
-                      aria-label={`${labels[section.department_id]} proposal draft`}
-                    >
-                      {latest.draft.content}
-                    </div>
+                    <div aria-label={`${labels[section.department_id]} proposal draft`}><ProposalDocument content={latest.draft.content} /></div>
                     {latest.draft.open_questions.length > 0 && (
                       <>
                         <h5>Still needs confirmation</h5>
@@ -229,7 +222,7 @@ export default function ProposalReview({
           {run.handoff?.ready_for_part3 && (
             <p className="message">
               All assigned sections, including any that need human review, are
-              saved for Part 3. Automated checks do not approve a proposal or
+              saved for department review. Automated checks do not approve a proposal or
               authorize a customer commitment.
             </p>
           )}
