@@ -200,6 +200,10 @@ def process_approval(store, ticket_id, department, model=None):
             return process_approval(store, ticket_id, department, model)
         return {"status": "complete" if store.branch(ticket_id, department).approval_status == "approved" else "paused"}
     except Exception as exc:
-        logging.getLogger(__name__).warning("Approval workflow stopped: exception_type=%s sqlstate=%s", type(exc).__name__, getattr(exc, "sqlstate", None))
+        import traceback
+        locations = [(Path(frame.filename).name, frame.name, frame.lineno)
+                     for frame in traceback.extract_tb(exc.__traceback__)[-5:]]
+        reason = "checkpoint_setup_busy" if str(exc) == "Checkpoint schema setup is busy; retry saved processing." else "processing_error"
+        logging.getLogger(__name__).warning("Approval workflow stopped: exception_type=%s sqlstate=%s reason=%s code_locations=%s", type(exc).__name__, getattr(exc, "sqlstate", None), reason, locations)
         store.release(ticket_id, department, token, "Approval processing interrupted. Saved decisions and drafts are retained; retry processing.")
         raise RuntimeError("Approval processing interrupted; saved state retained.") from None

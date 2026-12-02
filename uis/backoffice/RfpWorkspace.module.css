@@ -28,6 +28,9 @@
 .stages button { display: flex; gap: .5rem; align-items: center; flex: 1 1 140px; justify-content: center; }
 .stages span { border: 1px solid currentColor; border-radius: 50%; width: 23px; height: 23px; display: grid; place-items: center; font-size: .7rem; }
 .current { background: var(--track-blue); color: white; }
+.stages { scroll-margin-top: 76px; }
+.nextAction { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 1rem; margin: 1rem 0; border-radius: 8px; background: #eaf4f1; font-size: .85rem; line-height: 1.7; }
+.nextAction button { flex-shrink: 0; }
 @media (max-width: 600px) {
   .workspace :global(.panel) { padding: 1rem; }
   .workspace dl { grid-template-columns: 1fr; }

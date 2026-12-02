@@ -26,6 +26,13 @@ export default function RfpIntake() {
   const [view, setView] = useState<View>("analysis");
   const [showUpload, setShowUpload] = useState(false);
   const loadSequence = useRef(0);
+  const workflow = useRef<HTMLElement>(null);
+  const hasSelected = Boolean(selected);
+  useEffect(() => {
+    if (hasSelected || approvalTicketId) workflow.current?.scrollIntoView({
+      block: "start", behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
+    });
+  }, [selectedId, approvalTicketId, hasSelected]);
   const selectRequest = (id: string, stage: View = "analysis", reviewer = false) => {
     ++loadSequence.current;
     setSelectedId(reviewer ? "" : id);
@@ -241,6 +248,7 @@ export default function RfpIntake() {
                     >
                       {t.metadata?.client_name || t.original_filename}
                     </button>
+                    {t.original_filename.startsWith("presentation-example-") && <span className="badge">Course sample</span>}
                   </td>
                   <td>
                     <span className="badge">{t.status.replace(/_/g, " ")}</span>
@@ -278,7 +286,7 @@ export default function RfpIntake() {
         <summary>Assigned approvals · review work from your team</summary>
         <ApprovalInbox onSelect={(id) => selectRequest(id, "review", true)} />
       </details>
-      {(selectedId || approvalTicketId) && <nav className={styles.stages} aria-label="Proposal workflow">
+      {(selectedId || approvalTicketId) && <nav ref={workflow} className={styles.stages} aria-label="Proposal workflow">
         {views.map((stage, index) => <button key={stage.id} type="button" className={view === stage.id ? styles.current : "secondary"} aria-current={view === stage.id ? "step" : undefined} onClick={() => changeView(stage.id)}><span>{index + 1}</span>{stage.label}</button>)}
       </nav>}
       {selectedId && !selected && !error && <p role="status">Loading selected request…</p>}
@@ -287,11 +295,16 @@ export default function RfpIntake() {
           <h2>
             {selected.metadata?.client_name || selected.original_filename}
           </h2>
+          {selected.original_filename.startsWith("presentation-example-") && <p className="message">Course sample · demonstration workflow using the configured AI provider and demo department reviewers.</p>}
           <details><summary>Request reference</summary><p>{selected.ticket_id}</p></details>
           <p role="status">
             <strong>{selected.status.replace(/_/g, " ")}</strong> ·{" "}
             {selected.stage}
           </p>
+          {selected.status !== "discarded" && <div className={styles.nextAction}>
+            <span><strong>Next action</strong><br />{selected.status === "done" ? "Open or download the approved proposal." : selected.status === "waiting_for_approval" || selected.proposal?.handoff?.ready_for_part3 ? "Review the current department versions and their decisions." : selected.proposal ? "Follow draft progress, quality checks and saved revisions." : selected.status === "intake_complete" ? "Prepare department drafts from the extracted requirements." : "Follow the request analysis. Processing continues in the background."}</span>
+            <button type="button" className="secondary" onClick={() => changeView(selected.status === "done" ? "final" : selected.status === "waiting_for_approval" || selected.proposal?.handoff?.ready_for_part3 ? "review" : selected.proposal || selected.status === "intake_complete" ? "drafts" : "analysis")}>Continue</button>
+          </div>}
           {(selected.error_message || selected.stalled) && (
             <div className="message error" role="alert">
               <p>
