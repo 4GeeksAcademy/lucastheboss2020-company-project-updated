@@ -4,6 +4,7 @@ import re
 from collections.abc import Generator
 
 from sqlalchemy import Engine, event
+from sqlalchemy.engine import make_url
 from sqlalchemy.pool import StaticPool
 from sqlmodel import Session, SQLModel, create_engine
 
@@ -13,7 +14,16 @@ DATABASE_URL = os.getenv("DATABASE_URL")
 if not DATABASE_URL:
     raise RuntimeError("DATABASE_URL must be configured before starting the inventory service")
 
-_engine_options: dict[str, object] = {"pool_pre_ping": True}
+def connection_arguments(database_url):
+    # Psycopg 3 defaults to preparing after five executions. Transaction poolers
+    # can switch server sessions, so repeated durable writes must opt out.
+    # This changes no credentials, TLS settings, transaction boundaries or data.
+    if make_url(database_url).drivername == "postgresql+psycopg":
+        return {"prepare_threshold": None}
+    return {}
+
+
+_engine_options: dict[str, object] = {"pool_pre_ping": True, "connect_args": connection_arguments(DATABASE_URL)}
 if DATABASE_URL.startswith("sqlite"):
     _engine_options["connect_args"] = {"check_same_thread": False}
     if DATABASE_URL in {"sqlite://", "sqlite:///:memory:"}:
