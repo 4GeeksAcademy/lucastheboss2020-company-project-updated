@@ -76,7 +76,7 @@ export default function RfpIntake() {
           { headers, cache: "no-store", signal },
         ),
         selectedId
-          ? fetchJson<RfpTicket>(API + "/" + selectedId, {
+          ? fetchJson<RfpTicket>(API + "/" + encodeURIComponent(selectedId), {
               headers,
               cache: "no-store",
               signal,

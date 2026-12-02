@@ -1,4 +1,6 @@
 import os
+import logging
+import re
 from collections.abc import Generator
 
 from sqlalchemy import Engine, event
@@ -18,6 +20,21 @@ if DATABASE_URL.startswith("sqlite"):
         _engine_options["poolclass"] = StaticPool
 
 engine: Engine = create_engine(DATABASE_URL, **_engine_options)
+
+
+def database_error_metadata(error):
+    """Only driver categories; never SQL, parameters, URLs or raw error text."""
+    adapter = re.match(r"can't adapt type ['\"]([A-Za-z_][A-Za-z0-9_.]{0,79})['\"]", str(error))
+    return {"driver_type": type(error).__name__,
+            "sqlstate": getattr(error, "pgcode", None) or getattr(error, "sqlstate", None),
+            "adapter_type": adapter.group(1) if adapter else None}
+
+
+@event.listens_for(engine, "handle_error")
+def _report_database_failure(context):
+    metadata = database_error_metadata(context.original_exception)
+    logging.getLogger(__name__).warning("Database operation failed: driver_type=%s sqlstate=%s adapter_type=%s",
+                                       metadata["driver_type"], metadata["sqlstate"], metadata["adapter_type"])
 
 if DATABASE_URL.startswith("sqlite"):
     @event.listens_for(engine, "connect")
