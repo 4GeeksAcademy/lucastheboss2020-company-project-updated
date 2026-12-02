@@ -72,6 +72,10 @@ def normalized(text):
 
 
 def numbers(text):
+    # Layout ordinals label sections/tiers; they are not commercial quantities.
+    # Keep every number in the actual statements and the other table cells.
+    text = re.sub(r"(?m)^\s*(?:#{1,6}\s+)?\d+[.)]\s+", "", str(text))
+    text = re.sub(r"(?i)(\|\s*(?:tier|step|section)\s+)\d+(\s*(?=\|))", r"\1\2", text)
     # Canonicalize thousands separators used in both public US and Spanish PDFs.
     text = re.sub(
         r"(?<![\w.])([0-9]{1,3}(?:[,.][0-9]{3})+)(?![0-9])", lambda m: re.sub(r"[,.]", "", m.group(1)), str(text)

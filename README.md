@@ -1,4 +1,23 @@
-# AI Engineering Company Project — Student Template
+# TrackFlow — AI-assisted logistics workspace
+
+TrackFlow is a course company scenario for logistics operations in the United States and Spain. This monorepo contains its public website, staff workspace, inventory and supplier tools, incident management, reporting, grounded Knowledge Assistant, and AI-assisted RFP proposal workflow.
+
+## Final presentation
+
+The main demonstration follows one request through **Request → Analysis → Drafts → Human review → Final proposal**. Course examples and demo reviewer accounts are labelled. Automated checks and department approvals remain separate; the application does not perform live carrier, shipment or financial transactions.
+
+- [Recording guide, five-minute outline and submission checklist](docs/presentation/README.md)
+- [RFP approvals, persistence and recovery](docs/rfp-approvals/README.md)
+- [Secure AI integration evidence](docs/security-practices/README.md)
+- [OWASP audit and remediation evidence](docs/owasp-audit/README.md)
+
+For the existing Codespace, run `bash scripts/start_codespace_secure.sh --recording` from the repository terminal. This starts the protected API, storage and background worker and builds the production website on port 3000. Sign in through the normal TrackFlow login. The permanent video-folder link will be added after recording and user review.
+
+Work remains on **Milestone-9**. No pull request, merge or submission has been performed by the presentation-preparation workflow.
+
+---
+
+## Original course-template guidance
 
 [![4Geeks Academy](https://img.shields.io/badge/4Geeks-Academy-blue)](https://4geeksacademy.com)
 [![AI Engineering](https://img.shields.io/badge/track-AI%20Engineering-green)](https://4geeksacademy.com/es/programas-de-carrera/ingenieria-ia)

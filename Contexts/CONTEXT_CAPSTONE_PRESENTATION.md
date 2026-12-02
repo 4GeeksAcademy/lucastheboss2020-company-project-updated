@@ -24,3 +24,15 @@ Codespace was stopped. Disk had 713–719 MB available (98% used). Existing Redi
 ## Verification before Codespace synchronization
 
 75 intake/proposal/approval/recovery Python tests passed, including directory access isolation. Typecheck and production build passed. Public, RFP and lead-detail production-preview routes returned HTTP 200. These checks do not substitute for live configured-provider approval/export verification.
+
+
+## Implementation and live recovery checkpoint
+
+- RFP workspace now has stable request/stage links, automatic selection scrolling respecting reduced motion, a next-action panel, course-sample labels, compact uploads, five stages, scoped reviewer-name lookup and safe readable document rendering. Lead editing is collapsed; navigation titles, sidebar expansion and reporting labels are clearer.
+- User explicitly approved two normal-access demo staff accounts on 2026-12-02. Created through public registration and trusted local activation; normal sign-ins and existing protected RFP commands are used. Credentials and short-lived owner tokens remain in the owner-only /tmp/trackflow-presentation directory, outside the repository. These are simulated department decisions on course examples, not real employee endorsements.
+- Removed only obsolete downloaded coding-tool package caches and pruned unused dependency caches; free workspace storage increased from about 700 MB to about 2.9 GB. No application volumes or business records deleted.
+- Official durable PostgresSaver now uses an explicit prepare_threshold=None connection and the same Supabase pooler's session endpoint for session locks and pipelining. The main business engine also disables Psycopg 3 preparation, including when SQLAlchemy selects Psycopg implicitly from a plain postgresql URL. Runtime confirmed the setting active. Credentials, TLS and business transaction boundaries are unchanged.
+- Generator/evaluator source validation remains strict. A single bounded correction handles invalid generator output; JSON wrappers are normalized. Relevance now receives pinned policies and authoritative company rules, including the 48-hour returns floor, and distinguishes provisional requested scope from unsupported firm commitments. Review/revision caps remain enforced.
+- Production recording mode builds and serves the real application on port 3000; verified startup includes web, API, Redis, Qdrant and the reporting/RFP worker. Current live verification is ongoing; do not claim final recording readiness until a configured-provider request reaches approved final export.
+- Earlier Luna and ModaViva rehearsal records are retained with their genuine failed checks and review history. Current fresh course sample: d20418d8-3b1a-4d1b-a483-cdd23f227d04. Private rehearsal request state identifies the current sample; do not reset counters or force checks to pass.
+- Chrome automated file selection is blocked by the extension's file-URL permission. Provided the exact setting instructions. The fresh public course PDF was submitted through the normal authenticated upload API; do not claim that automated browser upload was verified.

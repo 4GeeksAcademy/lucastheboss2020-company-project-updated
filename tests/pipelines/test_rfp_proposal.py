@@ -404,3 +404,13 @@ def test_relevance_receives_the_same_pinned_policy_sources():
     assert result["pass"]
     assert model.calls[0][1]["policy_sources"] == policies()
     assert model.calls[0][1]["company_rules"] == RULES
+
+
+def test_layout_ordinals_are_not_business_figures_but_claims_remain_checked():
+    from data.pipelines.rfp_intake.graph import numbers
+    assert numbers("1. Receive parcels.\n2) Inspect them.\n## 3. Returns\n| Tier 1 | 24 hours | 5% discount |") == {"24", "5"}
+    value = draft("reverse")
+    value["content"] += "\n| Tier 1 | Pending volume | No discount promised |"
+    assert "source_grounding" not in {v["rule_id"] for v in deterministic_compliance(context("reverse"), value)}
+    value["content"] += "\n1. Promise 17 hours of processing."
+    assert "source_grounding" in {v["rule_id"] for v in deterministic_compliance(context("reverse"), value)}
