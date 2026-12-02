@@ -62,6 +62,7 @@ jobs:
           uv run --no-sync python -m pytest
           tests/pipelines/test_rfp_approval.py tests/pipelines/test_rfp_approval_api.py
           tests/pipelines/test_rfp_approval_recovery.py
+          tests/pipelines/test_rfp_checkpoint_pooler.py tests/pipelines/test_presentation_demo.py
           tests/pipelines/test_rfp_approval_postgres.py -q --tb=short
       - name: Redacted source and runtime-artifact audit
         run: uv run --no-sync python scripts/audit_security_sources.py

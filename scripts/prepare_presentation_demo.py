@@ -112,6 +112,9 @@ def run(client):
             if review.get("blocked") or any(c["status"] != "resolved" for c in review["conflicts"]):
                 print("Human intervention required; safeguards retained.", flush=True)
                 return 2
+            if review.get("error"):
+                print("Saved approval processing needs operator attention; decisions retained.", flush=True)
+                return 2
             if review["can_start"]:
                 for department in [s["department_id"] for s in ticket["sections"]]:
                     person = reviewers["warehouse" if department == "warehouse" else "operations"]

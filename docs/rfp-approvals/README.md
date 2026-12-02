@@ -27,6 +27,8 @@ The fixed arbiter's authenticated decision is recorded, then affected branches r
 
 ## Persistence and recovery
 
+- Supabase checkpoint connections use the session-pooler endpoint on port 5432 when the business engine uses the same Supabase pooler's transaction endpoint on 6543. Host, database, credentials and TLS parameters are preserved; the business engine is unchanged. The official `PostgresSaver` receives an explicit autocommit connection with `prepare_threshold=None`, rather than its convenience constructor's immediate statement preparation. Session mode is needed for its schema-setup session lock and query pipeline. This fixes the live `DuplicatePreparedStatement` failure without replacing durable checkpoints. See [Supabase pooler limits](https://supabase.com/docs/guides/database/connecting-to-postgres) and [Psycopg preparation controls](https://www.psycopg.org/psycopg3/docs/advanced/prepare.html).
+
 - Business entities are additive SQLModel tables on the existing PostgreSQL database: `rfp_approval_run`, `rfp_reviewer`, `rfp_approval_branch`, `rfp_approval_trace`, `rfp_approval_conflict`, `rfp_final_document`.
 - Official `PostgresSaver` stores graph checkpoints on PostgreSQL. An advisory lock serializes initial checkpointer migrations when parallel workers start. Production does not use an in-memory saver.
 - Local SQLite uses a companion `*.rfp-checkpoints.sqlite` file; file-backed local business state survives engine/process replacement. In-memory test databases use a temporary checkpoint file bound to their test engine.

@@ -17,13 +17,29 @@ from .approval_rules import MAX_REVISIONS, capacity_revision_valid
 _local_checkpoint_paths = WeakKeyDictionary()
 
 
+def checkpoint_connection_url(engine):
+    url = engine.url.set(drivername="postgresql")
+    # Supabase transaction pooling cannot preserve the session lock or query
+    # pipeline used by the official saver. Its session endpoint uses the same
+    # host/database/credentials on 5432; leave the business engine unchanged.
+    if (url.host or "").endswith(".pooler.supabase.com") and url.port == 6543:
+        url = url.set(port=5432)
+    return url.render_as_string(hide_password=False)
+
+
 @contextmanager
 def checkpoint_saver(engine):
     """Use the configured database, not RAM, for graph pauses and pending writes."""
     if engine.dialect.name == "postgresql":
         from langgraph.checkpoint.postgres import PostgresSaver
-        url = engine.url.set(drivername="postgresql").render_as_string(hide_password=False)
-        with PostgresSaver.from_conn_string(url) as saver:
+        from psycopg import Connection
+        from psycopg.rows import dict_row
+        # The convenience saver constructor forces prepare_threshold=0, which
+        # collides with statements on pooled connections. Keep the official
+        # durable saver with explicitly pooler-compatible connection settings.
+        with Connection.connect(checkpoint_connection_url(engine), autocommit=True,
+                                prepare_threshold=None, row_factory=dict_row, connect_timeout=10) as connection:
+            saver = PostgresSaver(connection)
             # Multiple department workers may start together on a fresh database.
             # Serialize only schema setup, never a human's pending approval.
             # A blocking SELECT pg_advisory_lock holds a query snapshot while
