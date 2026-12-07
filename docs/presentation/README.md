@@ -20,6 +20,8 @@ Never claim unmeasured time savings, automatic lead-to-RFP integration, real emp
 
 ## Cold-start and recording preflight
 
+The workspace includes **Start TrackFlow services** under **Terminal → Run Task**. It uses the same secure startup script for the web, API, storage and worker. On opening the folder, VS Code can offer to allow automatic tasks for this workspace; accept only for this repository if you want automatic startup. Until allowed, run the task manually. This does not prevent GitHub from stopping an idle Codespace, and closing/reopening only the website does not reopen the workspace. Wait for the ready message before rehearsing.
+
 1. Open the existing Codespace on Milestone-9. For recording, run `bash scripts/start_codespace_secure.sh --recording` from its repository terminal. This reapplies container protections, starts storage, the RFP worker and API, stops only this checkout's verified Next.js preview and builds/starts the production website on port 3000. It must report the worker ready, not just API health. A recording build requires at least 1 GB free. For ordinary development, omit `--recording`.
 2. If Docker reports a writable-layer failure, preserve named data volumes and diagnose first. Do not run volume deletion/prune/reset commands. Current disk pressure also needs monitoring: `df -h /workspaces`.
 3. Open the forwarded port-3000 website in Chrome. Log in off camera. Do not show credentials, environment files or private customer information.

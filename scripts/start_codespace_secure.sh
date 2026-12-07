@@ -52,7 +52,7 @@ if ! curl --max-time 3 -fsS http://127.0.0.1:3000/login >/dev/null 2>&1; then
     > /tmp/trackflow-security-web.log 2>&1 &
   echo "$!" > "$log_dir/web.pid"
 fi
-touch /tmp/trackflow-security-worker.log
+touch /tmp/trackflow-security-{api,web,worker}.log
 sudo chgrp trackflow-ops /tmp/trackflow-security-{api,web,worker}.log
 chmod 640 /tmp/trackflow-security-{api,web,worker}.log
 for attempt in $(seq 1 60); do

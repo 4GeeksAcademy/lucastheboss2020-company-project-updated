@@ -1,0 +1,15 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Start TrackFlow services",
+      "type": "process",
+      "command": "bash",
+      "args": ["${workspaceFolder}/scripts/start_codespace_secure.sh"],
+      "options": { "cwd": "${workspaceFolder}" },
+      "problemMatcher": [],
+      "runOptions": { "runOn": "folderOpen", "instanceLimit": 1 },
+      "presentation": { "reveal": "silent", "panel": "dedicated" }
+    }
+  ]
+}
