@@ -1,6 +1,6 @@
 # Milestone 10: TrackFlow real-time communication
 
-Status: planning complete; application implementation has not been authorized in this request.
+Status: implementation authorized by the user's subsequent "start implementation" request. Both parts are implemented on this branch; verification and delivery evidence are recorded under docs/realtime/README.md.
 Requested branch: Milestone-10, used for both parts. Prepared 2026-12-07.
 
 ## Repository baseline and outstanding submission
