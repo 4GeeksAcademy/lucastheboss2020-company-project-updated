@@ -27,6 +27,8 @@ export default function RfpIntake() {
   const [view, setView] = useState<View>("analysis");
   const [showUpload, setShowUpload] = useState(false);
   const [connection, setConnection] = useState("Connecting…");
+  const notificationConnection = useRef(connection);
+  notificationConnection.current = connection;
   const [arrival, setArrival] = useState("");
   const seenArrivals = useRef(new Set<string>());
   const loadSequence = useRef(0);
@@ -71,14 +73,14 @@ export default function RfpIntake() {
   }, []);
   const input = useRef<HTMLInputElement>(null);
   const load = useCallback(
-    async (signal?: AbortSignal) => {
+    async (signal?: AbortSignal, includeList = true) => {
       const sequence = ++loadSequence.current;
       const headers = trackFlowAuthHeaders();
       const [list, detail] = await Promise.all([
-        fetchJson<{ items: RfpTicket[] }>(
+        includeList ? fetchJson<{ items: RfpTicket[] }>(
           API + "?offset=" + offset + "&limit=30",
           { headers, cache: "no-store", signal },
-        ),
+        ) : Promise.resolve(null),
         selectedId
           ? fetchJson<RfpTicket>(API + "/" + encodeURIComponent(selectedId), {
               headers,
@@ -88,7 +90,7 @@ export default function RfpIntake() {
           : Promise.resolve(null),
       ]);
       if (!signal?.aborted && sequence === loadSequence.current) {
-        setTickets(list.items);
+        if (list) setTickets(list.items);
         setSelected(detail);
         setLoading(false);
         setError("");
@@ -121,14 +123,16 @@ export default function RfpIntake() {
   }, []);
   useEffect(() => {
     const controller = new AbortController();
+    let first = true;
     const refresh = () => {
       if (document.visibilityState !== "hidden")
-        void load(controller.signal).catch((e) => {
+        void load(controller.signal, first || notificationConnection.current !== "Live notifications connected").catch((e) => {
           if (!controller.signal.aborted) {
             setError(userSafeErrorMessage(e, "Could not load RFP tickets."));
             setLoading(false);
           }
         });
+      first = false;
     };
     refresh();
     const timer = setInterval(refresh, 5000);

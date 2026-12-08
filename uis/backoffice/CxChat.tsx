@@ -27,7 +27,10 @@ export default function CxChat() {
   const end = useRef<HTMLDivElement>(null);
   const activeGeneration = useRef<string | null>(null);
   const creating = useRef<Promise<{ session_id: string }> | null>(null);
-  useEffect(() => { end.current?.scrollIntoView({ block: "nearest" }); }, [messages]);
+  useEffect(() => {
+    const transcript = end.current?.parentElement;
+    if (transcript) transcript.scrollTop = transcript.scrollHeight;
+  }, [messages]);
 
   useEffect(() => {
     let stopped = false, timer: ReturnType<typeof setTimeout> | undefined, attempt = 0;
