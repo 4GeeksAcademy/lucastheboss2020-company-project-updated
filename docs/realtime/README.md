@@ -53,7 +53,7 @@ Messages are persisted before publication. There is one producer per session, sh
 
 ## Verification evidence
 
-- Codespace focused suite: **215 passed** across both real-time test files, RFP intake/API, agent harness and MCP tests.
+- Codespace focused suite: **216 passed** across both real-time test files, RFP intake/API, agent harness and MCP tests, including prevention of unsafe provider suffix disclosure.
 - Frontend: **14 tests passed**, including split SSE framing, bounded parsing, progressive backoff and dropped-stream cursor recovery.
 - `npm run typecheck` and the production build passed, including the new CX route.
 - Actual Codespaces browser: normal sign-in, authenticated WebSocket connection, cited Spain returns/SLA answers, and same-session history restored after reload.

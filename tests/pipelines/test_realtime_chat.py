@@ -160,14 +160,15 @@ def test_unsafe_provider_suffix_is_never_published():
     chunks = [RetrievedChunk(score=.9, payload={"source_document": "company", "section": "Services", "country": "shared", "text": "TrackFlow provides warehouse logistics."})]
     async def scenario():
         emitted = []
+        synthetic_secret = "sk-" + "synthetic-" * 4
         class Model:
             async def astream(self, prompts):
                 yield SimpleNamespace(content="TrackFlow provides warehouse logistics. [company | Services]")
-                yield SimpleNamespace(content=" A private api_key is sk-do-not-disclose-123456789.")
+                yield SimpleNamespace(content=" A private api_key is " + synthetic_secret + ".")
         harness = AgentHarness()
         ctx = harness.inspect_input("What warehouse logistics does TrackFlow provide?")
         async def emit(token): emitted.append(token)
         answer = await query_guarded_stream(ctx.question, harness, ctx, Model(), emit, retriever=lambda _: chunks)
-        assert emitted and "sk-do-not" not in "".join(emitted)
+        assert emitted and synthetic_secret not in "".join(emitted)
         assert answer == SAFE_FALLBACK
     asyncio.run(scenario())
