@@ -131,7 +131,7 @@ class IntakeState(TypedDict, total=False):
     metadata: dict
 
 
-def create_graph(model=None, progress=None):
+def create_graph(model=None, progress=None, accepted=None):
     # Lazy: failed conversion must not instantiate a provider or make a model call.
     model = model or ConfiguredModel()
     progress = progress or (lambda stage: None)
@@ -146,6 +146,8 @@ def create_graph(model=None, progress=None):
         )
         r.evidence = resolve_quotes(r.evidence, s["markdown"])
         evidence_checked(r.evidence, s["markdown"])
+        if r.accepted and accepted:
+            accepted()
         return {"classification": r.model_dump(), "metrics": readability(s["markdown"])}
 
     async def orchestrate(s):

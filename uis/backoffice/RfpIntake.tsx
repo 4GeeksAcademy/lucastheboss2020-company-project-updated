@@ -7,6 +7,7 @@ import { fetchJson, userSafeErrorMessage } from "../../src/utils/api-errors";
 import type { RfpTicket } from "../../src/types/rfp-intake";
 import ProposalReview from "./ProposalReview";
 import ApprovalReview, { ApprovalInbox } from "./ApprovalReview";
+import { watchRfpEvents } from "../../src/utils/realtime";
 type View = "request" | "analysis" | "drafts" | "review" | "final";
 const views: {id: View; label: string}[] = [{id:"request",label:"Request"},{id:"analysis",label:"Analysis"},{id:"drafts",label:"Drafts"},{id:"review",label:"Human review"},{id:"final",label:"Final proposal"}];
 const API = "/api/backend/rfp/tickets";
@@ -25,6 +26,9 @@ export default function RfpIntake() {
     [error, setError] = useState("");
   const [view, setView] = useState<View>("analysis");
   const [showUpload, setShowUpload] = useState(false);
+  const [connection, setConnection] = useState("Connecting…");
+  const [arrival, setArrival] = useState("");
+  const seenArrivals = useRef(new Set<string>());
   const loadSequence = useRef(0);
   const workflow = useRef<HTMLElement>(null);
   const hasSelected = Boolean(selected);
@@ -92,6 +96,29 @@ export default function RfpIntake() {
     },
     [offset, selectedId],
   );
+  const liveContext = useRef({ load, offset });
+  liveContext.current = { load, offset };
+  useEffect(() => {
+    const controller = new AbortController();
+    void watchRfpEvents(controller.signal, async event => {
+      if (event.event === "stream_ready") {
+        await liveContext.current.load(controller.signal);
+        return;
+      }
+      if (event.event !== "rfp_ticket_created") return;
+      const payload = JSON.parse(event.data) as { ticket_id: string };
+      if (seenArrivals.current.has(payload.ticket_id)) return;
+      // Fetch just this ticket, preserving the canonical list/detail contracts.
+      const ticket = await fetchJson<RfpTicket>(API + "/" + encodeURIComponent(payload.ticket_id), {
+        headers: trackFlowAuthHeaders(), cache: "no-store", signal: controller.signal,
+      });
+      seenArrivals.current.add(payload.ticket_id);
+      if (seenArrivals.current.size > 2000) seenArrivals.current.delete(seenArrivals.current.values().next().value!);
+      setArrival(ticket.ticket_id);
+      if (!liveContext.current.offset) setTickets(current => [ticket, ...current.filter(t => t.ticket_id !== ticket.ticket_id)].slice(0, 30));
+    }, setConnection);
+    return () => controller.abort();
+  }, []);
   useEffect(() => {
     const controller = new AbortController();
     const refresh = () => {
@@ -174,6 +201,9 @@ export default function RfpIntake() {
         </p>
         <button type="button" onClick={() => setShowUpload(!showUpload)} aria-expanded={showUpload} aria-controls="new-rfp-request">{showUpload ? "Close upload" : "+ New request"}</button>
       </header>
+      <div role="status" aria-live="polite"><small>{connection}</small>
+        {arrival && <p>New customer RFP received. <button type="button" onClick={() => { setOffset(0); selectRequest(arrival); setArrival(""); }}>Open request</button> <button type="button" onClick={() => setArrival("")}>Dismiss</button></p>}
+      </div>
       {showUpload && <section id="new-rfp-request" className="panel" aria-label="Upload a logistics request">
         <h2>New request</h2>
         <form onSubmit={upload}>

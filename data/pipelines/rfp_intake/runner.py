@@ -20,7 +20,9 @@ def process_ticket(store, ticket_id, model=None, converter=None):
         text = (converter or convert_pdf)(Path(ticket.raw_pdf_path))
         # Sidecar is disposable; PostgreSQL is the authoritative business record.
         Path(ticket.raw_pdf_path).with_suffix(".md").write_text(text, encoding="utf-8")
-        graph = create_graph(model, lambda stage: store.progress(ticket_id, token, stage))
+        from services.realtime.events import record_arrival
+        graph = create_graph(model, lambda stage: store.progress(ticket_id, token, stage),
+                             accepted=lambda: record_arrival(store.engine, ticket_id, token))
         state = asyncio.run(graph.ainvoke({"markdown": text, "sections": []}, {"recursion_limit": 10}))
         committed = store.finish(ticket_id, token, state)
         return {

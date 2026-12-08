@@ -32,3 +32,6 @@ app.include_router(proposal_router)
 
 from services.rfp_approval.router import router as approval_router
 app.include_router(approval_router)
+
+from services.realtime.notifications import router as notifications_router
+app.include_router(notifications_router)
