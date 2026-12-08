@@ -41,11 +41,15 @@ def test_cancel_redirect_fanout_and_rehydrate(chats):
         called, cancelled = [], asyncio.Event()
         async def producer(question, emit):
             called.append(question)
-            await emit("Partial: " + question)
-            if question == "tracking":
-                try: await asyncio.Event().wait()
-                finally: cancelled.set()
-            return {"answer": "Partial: " + question}
+            try:
+                await emit("Partial: " + question)
+                if question == "tracking":
+                    await asyncio.Event().wait()
+                return {"answer": "Partial: " + question}
+            finally:
+                # Cancellation may arrive inside emit's persistence await, not
+                # only after it returns. Both must unwind the producer.
+                if question == "tracking": cancelled.set()
         runtime = ChatRuntime(chats, producer)
         identifier = chats.create("alice")["session_id"]
         room = runtime.room(identifier)
@@ -145,4 +149,25 @@ def test_streaming_gate_emits_before_provider_finishes_and_closes_on_cancel():
         task.cancel()
         with pytest.raises(asyncio.CancelledError): await task
         assert closed.is_set()
+    asyncio.run(scenario())
+
+
+def test_unsafe_provider_suffix_is_never_published():
+    from types import SimpleNamespace
+    from data.process.rag import RetrievedChunk
+    from services.agent_harness.policy import AgentHarness, SAFE_FALLBACK
+    from services.agent_harness.streaming import query_guarded_stream
+    chunks = [RetrievedChunk(score=.9, payload={"source_document": "company", "section": "Services", "country": "shared", "text": "TrackFlow provides warehouse logistics."})]
+    async def scenario():
+        emitted = []
+        class Model:
+            async def astream(self, prompts):
+                yield SimpleNamespace(content="TrackFlow provides warehouse logistics. [company | Services]")
+                yield SimpleNamespace(content=" A private api_key is sk-do-not-disclose-123456789.")
+        harness = AgentHarness()
+        ctx = harness.inspect_input("What warehouse logistics does TrackFlow provide?")
+        async def emit(token): emitted.append(token)
+        answer = await query_guarded_stream(ctx.question, harness, ctx, Model(), emit, retriever=lambda _: chunks)
+        assert emitted and "sk-do-not" not in "".join(emitted)
+        assert answer == SAFE_FALLBACK
     asyncio.run(scenario())

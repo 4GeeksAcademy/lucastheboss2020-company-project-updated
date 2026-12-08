@@ -31,6 +31,8 @@ export default function RfpIntake() {
   notificationConnection.current = connection;
   const [arrival, setArrival] = useState("");
   const seenArrivals = useRef(new Set<string>());
+  const liveTickets = useRef(tickets);
+  liveTickets.current = tickets;
   const loadSequence = useRef(0);
   const workflow = useRef<HTMLElement>(null);
   const hasSelected = Boolean(selected);
@@ -89,8 +91,15 @@ export default function RfpIntake() {
             })
           : Promise.resolve(null),
       ]);
+      // Keep existing workflow progress fresh without polling every completed
+      // ticket or reloading the entire list for each arrival.
+      const activeUpdates = !includeList ? await Promise.all(liveTickets.current
+        .filter(t => ["analyzing", "drafting", "under_evaluation"].includes(t.status) && t.ticket_id !== selectedId)
+        .map(t => fetchJson<RfpTicket>(API + "/" + encodeURIComponent(t.ticket_id), { headers, cache: "no-store", signal }))) : [];
       if (!signal?.aborted && sequence === loadSequence.current) {
         if (list) setTickets(list.items);
+        else if (activeUpdates.length || detail) setTickets(current => current.map(t =>
+          (detail?.ticket_id === t.ticket_id ? detail : activeUpdates.find(update => update.ticket_id === t.ticket_id)) ?? t));
         setSelected(detail);
         setLoading(false);
         setError("");

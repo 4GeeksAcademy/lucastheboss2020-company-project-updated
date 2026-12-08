@@ -131,3 +131,5 @@ async def chat_socket(socket: WebSocket, session_id: UUID):
         for task in tasks: task.cancel()
         await asyncio.gather(*tasks, return_exceptions=True)
         service.cleanup(identifier)
+        try: await socket.close()
+        except (RuntimeError, WebSocketDisconnect): pass
