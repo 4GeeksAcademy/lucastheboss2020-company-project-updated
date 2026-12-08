@@ -59,6 +59,14 @@ def test_sse_auth_and_cursor_validation(store):
 
 
 def test_actual_sse_wire_replay_and_fanout(store, tmp_path):
+    from sqlmodel import create_engine
+    from services.rfp_intake.models import create_tables
+    from services.rfp_intake.store import Store
+    # StaticPool's one SQLite connection cannot serve 50 concurrent readers.
+    # Use a real connection pool against the same durable database file.
+    engine = create_engine("sqlite:///" + str(tmp_path / "fanout.db"), connect_args={"check_same_thread": False})
+    create_tables(engine)
+    store = Store(engine)
     t = ticket(store, tmp_path)
     process_ticket(store, t.ticket_id, ModelFixture(), lambda _: FORMAL)
     app = FastAPI()
@@ -88,3 +96,4 @@ def test_actual_sse_wire_replay_and_fanout(store, tmp_path):
     async def fanout():
         await asyncio.gather(*(connection() for _ in range(50)))
     asyncio.run(fanout())
+    engine.dispose()

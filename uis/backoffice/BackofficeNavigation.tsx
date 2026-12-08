@@ -30,7 +30,10 @@ export const BACKOFFICE_GROUPS: { label: string; items: Item[] }[] = [
     { label: "Weekly reporting", href: "/uis/backoffice/reporting", icon: "reports" },
     { label: "Telemetry", href: "/uis/backoffice/telemetry", icon: "telemetry" },
   ] },
-  { label: "Tools", items: [{ label: "Knowledge Assistant", href: "/uis/backoffice/knowledge", icon: "assistant" }] },
+  { label: "Tools", items: [
+    { label: "Knowledge Assistant", href: "/uis/backoffice/knowledge", icon: "assistant" },
+    { label: "CX chat", href: "/uis/backoffice/cx-chat", icon: "assistant" },
+  ] },
 ];
 
 function matches(path: string, href: string, exact = false) { return path === href || (!exact && path.startsWith(href + "/")); }

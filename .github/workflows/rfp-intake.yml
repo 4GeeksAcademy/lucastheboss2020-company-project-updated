@@ -1,7 +1,7 @@
 name: TrackFlow RFP intake
 'on':
   push:
-    branches: [Milestone-9]
+    branches: [Milestone-9, Milestone-10]
   workflow_dispatch:
 permissions:
   contents: read
@@ -50,6 +50,10 @@ jobs:
           uv run --no-sync python -m pytest
           tests/pipelines/test_rfp_proposal.py tests/pipelines/test_rfp_proposal_api.py
           tests/pipelines/test_rfp_proposal_postgres.py -q --tb=short
+      - name: Durable SSE and cancellable CX WebSocket sessions
+        run: >-
+          uv run --no-sync python -m pytest
+          tests/pipelines/test_realtime_notifications.py tests/pipelines/test_realtime_chat.py -q --tb=short
       - name: Existing agent, memory and MCP regressions
         run: >-
           uv run --no-sync python -m pytest

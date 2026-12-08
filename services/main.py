@@ -35,3 +35,7 @@ app.include_router(approval_router)
 
 from services.realtime.notifications import router as notifications_router
 app.include_router(notifications_router)
+from services.realtime.chat import router as chat_router
+from services.realtime.chat_store import create_tables as create_chat_tables
+app.include_router(chat_router)
+app.router.on_startup.append(lambda: create_chat_tables(rfp_engine))

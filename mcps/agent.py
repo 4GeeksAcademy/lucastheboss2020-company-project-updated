@@ -70,7 +70,8 @@ def _chat_model_from_env() -> ChatOpenAI:
 
 def create_agent_graph(*,mcp_client=None,chat_model=None,knowledge_query=None,
                        memory_scope: Scope | None=None,memory_store: MemoryStore | None=None,memory_model=None,
-                       session: AuthenticatedSession | None=None,harness: AgentHarness | None=None):
+                       session: AuthenticatedSession | None=None,harness: AgentHarness | None=None,
+                       stream_sink=None,history=()):
     """The existing MCP/RAG/memory graph, secured by default.
     Session objects must come from authenticated server-side ownership data, not chat.
     """
@@ -136,7 +137,12 @@ def create_agent_graph(*,mcp_client=None,chat_model=None,knowledge_query=None,
     async def knowledge(state):
         ctx=state['harness_context']
         try:
-            answer=await asyncio.to_thread(knowledge_query,state['question']) if knowledge_query else await asyncio.to_thread(query_guarded,state['question'],active,ctx)
+            if stream_sink and not knowledge_query:
+                from services.agent_harness.streaming import query_guarded_stream
+                answer=await query_guarded_stream(state['question'],active,ctx,
+                    chat_model or _chat_model_from_env(),stream_sink,history)
+            else:
+                answer=await asyncio.to_thread(knowledge_query,state['question']) if knowledge_query else await asyncio.to_thread(query_guarded,state['question'],active,ctx)
         except Exception:
             active.record('structural','knowledge_unavailable','block',ctx); answer=SAFE_FALLBACK
         return {'answer':answer}
